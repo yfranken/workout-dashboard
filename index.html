@@ -1601,10 +1601,6 @@
  <strong style="font-size:0.84rem; color:var(--text);">Vetverlies (Rustig &amp; duurzaam)</strong>
  <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">Gematigd tekort (-350 kcal) met spierbehoud</div>
  </div>
- <div class="onb-choice-card" data-onbgoal="cut_strong">
- <strong style="font-size:0.84rem; color:var(--text);">Vetverlies (Sneller)</strong>
- <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">Steviger tekort (-500 kcal) en extra hoge eiwitinname</div>
- </div>
  </div>
  <div id="onbLivePreviewBox" style="background:#0f172a; border:1px solid var(--accent); border-radius:10px; padding:9px 11px; margin-top:8px; font-size:0.76rem; color:var(--text); line-height:1.45;"></div>
  </div>
@@ -1892,8 +1888,8 @@
  <div class="pill-row" id="plannerFoodModePills" style="margin-bottom:6px;">
  <span class="pill" data-pfmode="normal" style="padding:4px 9px; font-size:0.73rem;">📋 Normaal loggen</span>
  <span class="pill" data-pfmode="est_normal" style="padding:4px 9px; font-size:0.73rem;">Normale Dag (2300 kcal)</span>
- <span class="pill" data-pfmode="est_rich" style="padding:4px 9px; font-size:0.73rem;">Meer gegeten (3000 kcal)</span>
- <span class="pill" data-pfmode="est_feast" style="padding:4px 9px; font-size:0.73rem;">Feestdag (3600 kcal)</span>
+ <span class="pill" data-pfmode="est_rich" style="padding:4px 9px; font-size:0.73rem;">Cheat Day Licht (3000 kcal)</span>
+ <span class="pill" data-pfmode="est_feast" style="padding:4px 9px; font-size:0.73rem;">Cheat Day Vol (3600 kcal)</span>
  <span class="pill" data-pfmode="free" style="padding:4px 9px; font-size:0.73rem;">🌴 Logging overslaan</span>
  </div>
  <div id="plannerCustomEstRow" style="display:none; gap:6px; align-items:center; margin-top:4px;">
@@ -2015,8 +2011,8 @@
  <div class="pill-row" id="nutriQuickModePills" style="margin-bottom:0;">
  <span class="pill" data-nfmode="normal" style="padding:4px 9px; font-size:0.73rem;">📋 Normaal loggen</span>
  <span class="pill" data-nfmode="est_normal" style="padding:4px 9px; font-size:0.73rem;">Normale Dag (2300 kcal)</span>
- <span class="pill" data-nfmode="est_rich" style="padding:4px 9px; font-size:0.73rem;">Meer gegeten (3000 kcal)</span>
- <span class="pill" data-nfmode="est_feast" style="padding:4px 9px; font-size:0.73rem;">Feestdag (3600 kcal)</span>
+ <span class="pill" data-nfmode="est_rich" style="padding:4px 9px; font-size:0.73rem;">Cheat Day Licht (3000 kcal)</span>
+ <span class="pill" data-nfmode="est_feast" style="padding:4px 9px; font-size:0.73rem;">Cheat Day Vol (3600 kcal)</span>
  <span class="pill" data-nfmode="free" style="padding:4px 9px; font-size:0.73rem;">🌴 Logging overslaan</span>
  </div>
  </div>
@@ -2599,7 +2595,6 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <option value="bulk">Spieropbouw (Stevig +380 kcal)</option>
  <option value="recomp">Body Recomp (Spieropbouw + licht vetverlies)</option>
  <option value="cut_mild">Vetverlies (Rustig -350 kcal)</option>
- <option value="cut_strong">Vetverlies (Sneller -500 kcal)</option>
  </select>
  </div>
  </div>
@@ -2726,6 +2721,33 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <button type="button" class="btn btn-hevy" id="btnSaveMappings" style="margin-top:10px;">Koppelingen opslaan</button>
  </div>
  </details>
+ </div>
+
+ <div class="card">
+ <h2>
+ <span>Ontwikkellijst (Roadmap)</span>
+ <span class="badge">2 gepland</span>
+ </h2>
+ <div style="display:flex; flex-direction:column; gap:8px; font-size:0.78rem;">
+ <div class="meal-row" style="margin-bottom:0; align-items:flex-start; flex-direction:column; gap:4px;">
+ <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+ <strong style="color:var(--accent);">1. Cheat Day &amp; Doorlopende Caloriebalans verfijnen</strong>
+ <span class="badge" style="color:var(--accent-garmin);">In ontwikkeling</span>
+ </div>
+ <span style="color:var(--muted); line-height:1.4;">
+ Verdere uitwerking van rolling calorie-inname over de week met slimme suggesties om bij te sturen (trainingsdag vs. rustdag, rustiger aan doen of erkenning dat een reeds geplande workout de cheat day opvangt).
+ </span>
+ </div>
+ <div class="meal-row" style="margin-bottom:0; align-items:flex-start; flex-direction:column; gap:4px;">
+ <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+ <strong style="color:var(--accent-hevy);">2. Streaks, Badges &amp; Puntensysteem (Streak Freeze)</strong>
+ <span class="badge">Gepland</span>
+ </div>
+ <span style="color:var(--muted); line-height:1.4;">
+ Motiverend beloningssysteem voor kleine dagelijkse stappen met streaks, behaalbare badges en punten waarmee o.a. een <em>Streak Freeze</em> kan worden aangeschaft.
+ </span>
+ </div>
+ </div>
  </div>
 
  <div class="card">
@@ -4224,9 +4246,107 @@ function computeBasisItemMacros(bItem, qty) {
 
 const DAY_ESTIMATE_PRESETS = {
  est_normal: { label: "Normale Dag", kcal: 2300, p: 145, c: 235, f: 75 },
- est_rich: { label: "Meer gegeten", kcal: 3000, p: 130, c: 310, f: 120 },
- est_feast: { label: "Feestdag", kcal: 3600, p: 125, c: 375, f: 155 }
+ est_rich: { label: "Cheat Day Licht", kcal: 3000, p: 145, c: 310, f: 120 },
+ est_feast: { label: "Cheat Day Vol", kcal: 3600, p: 150, c: 375, f: 155 }
 };
+
+function computeRollingWeekBalance(anchorYmd) {
+ const mon = getMondayOfDate(anchorYmd);
+ const anchorDt = new Date(anchorYmd + "T12:00:00");
+ let weekGoalKcal = 0;
+ let weekActualKcal = 0;
+ let loggedDaysCount = 0;
+ const upcomingWorkouts = [];
+ let upcomingBurnedKcal = 0;
+ const remainingDays = [];
+
+ for (let i = 0; i < 7; i++) {
+ const d = new Date(mon);
+ d.setDate(mon.getDate() + i);
+ const dStr = formatYMD(d);
+ const dDt = new Date(dStr + "T12:00:00");
+ const tDay = isTrainingDay(dStr);
+ const dayGoal = getEffectiveDailyKcalGoal(tDay);
+ const fTot = computeDayNutrition(dStr);
+
+ if (fTot.isFreeDay) {
+ // Vrije dag telt niet mee in weekbudget of gemeten inname
+ } else {
+ weekGoalKcal += dayGoal;
+ if (fTot.touched || fTot.completed || fTot.kcal > 0) {
+ weekActualKcal += fTot.kcal;
+ loggedDaysCount += 1;
+ }
+ }
+
+ if (dDt > anchorDt) {
+ remainingDays.push({ ymd: dStr, isTrain: tDay, baseGoal: dayGoal });
+ const wos = getNormalizedDayWorkouts(dStr);
+ wos.forEach(w => {
+ upcomingWorkouts.push({ date: dStr, title: w.title, durationMin: w.durationMin, burnedKcal: w.burnedKcal || 0, completed: Boolean(w.completed) });
+ if (!w.completed) {
+ upcomingBurnedKcal += Number(w.burnedKcal || estimateBurnedKcal(w.title, w.durationMin || 45));
+ }
+ });
+ }
+ }
+
+ const surplusKcal = weekActualKcal - weekGoalKcal;
+ const netAfterUpcomingTrain = surplusKcal - Math.round(upcomingBurnedKcal * 0.65);
+ const remCount = remainingDays.length;
+ const avgRemKcal = remCount > 0
+ ? Math.max(1500, Math.round((remainingDays.reduce((s, r) => s + r.baseGoal, 0) - netAfterUpcomingTrain) / remCount / 10) * 10)
+ : null;
+
+ return {
+ weekGoalKcal,
+ weekActualKcal,
+ loggedDaysCount,
+ surplusKcal,
+ upcomingWorkouts,
+ upcomingBurnedKcal,
+ netAfterUpcomingTrain,
+ remainingDaysCount: remCount,
+ avgRemKcal
+ };
+}
+
+function buildRollingCheatAdviceHtml(ymd, currentDayKcal, currentDayGoal) {
+ const bal = computeRollingWeekBalance(ymd);
+ const dayDiff = currentDayKcal - currentDayGoal;
+ const hasAnySurplus = bal.surplusKcal > 120 || dayDiff > 150;
+ if (!hasAnySurplus) return "";
+
+ const plannedLabels = bal.upcomingWorkouts
+ .filter(w => !w.completed)
+ .map(w => `${escapeHtml(w.title)} (${formatShortNL(w.date)})`);
+
+ let msg = "";
+ let chip = `<span class="m3-status-chip chip-info">Weekbalans</span>`;
+
+ if (bal.upcomingWorkouts.filter(w => !w.completed).length >= 2 || (bal.surplusKcal > 0 && bal.netAfterUpcomingTrain <= 150)) {
+ chip = `<span class="m3-status-chip chip-good">Training vangt op</span>`;
+ msg = `Weeksaldo: <strong>+${bal.surplusKcal} kcal</strong> t.o.v. weekschema. Je hebt nog geplande trainingen staan (${plannedLabels.slice(0, 2).join(", ")}) — als je deze uitvoert, maakt deze cheat day voor je weekbalans nauwelijks uit.`;
+ } else if (bal.remainingDaysCount > 0 && bal.avgRemKcal) {
+ chip = `<span class="m3-status-chip chip-info">Bijsturen</span>`;
+ const diffPerDay = bal.avgRemKcal - Math.round(bal.remainingDaysCount ? (bal.remainingDaysCount * 2600) / bal.remainingDaysCount : 2600);
+ const paceHint = diffPerDay < -150 ? "iets rustiger aan doen (kleine porties)" : "gewoon rustig op schema blijven";
+ msg = `Weeksaldo: <strong>+${bal.surplusKcal} kcal</strong>. Houd de komende ${bal.remainingDaysCount} dag(en) gem. <strong>${bal.avgRemKcal} kcal</strong> aan (eiwit gelijk houden) en doe het ${paceHint} — of plan een extra training in de Planner.`;
+ } else {
+ chip = `<span class="m3-status-chip chip-warn">Weekafsluiting</span>`;
+ msg = `Weeksaldo: <strong>+${bal.surplusKcal} kcal</strong> t.o.v. weekschema. Pak de draad de komende dagen weer rustig op met voldoende eiwit.`;
+ }
+
+ return `
+ <div style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(148,163,184,0.28); font-size:0.75rem; color:var(--text); line-height:1.4;">
+ <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
+ <span style="color:var(--accent); font-weight:700;">🔄 Doorlopende weekbalans</span>
+ ${chip}
+ </div>
+ <div style="color:var(--muted);">${msg}</div>
+ </div>
+ `;
+}
 
 function setFoodDayMode(ymd, modeKey, customKcal = null, customProt = null) {
  const log = getOrCreateFoodDay(ymd);
@@ -4651,13 +4771,17 @@ function renderNutritionTab() {
  </div>
  `;
  } else if (totals.isEstimate) {
+ const rollHtml = buildRollingCheatAdviceHtml(ymd, totals.kcal, getEffectiveDailyKcalGoal(trainDay));
  modeCont.innerHTML = `
- <div class="day-mode-banner" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+ <div class="day-mode-banner">
+ <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
  <div>
- <strong style="color:var(--accent);">≈ Grove dag-schatting: ${escapeHtml(totals.estimateLabel)}</strong>
+ <strong style="color:var(--accent);">≈ Dag-modus: ${escapeHtml(totals.estimateLabel)}</strong>
  <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">Ingesteld op ${totals.kcal} kcal · ${totals.p}g E · ${totals.c}g KH · ${totals.f}g V</div>
  </div>
  <button type="button" class="btn-sm" data-set-nutri-mode="normal">Terug naar los loggen</button>
+ </div>
+ ${rollHtml}
  </div>
  `;
  } else {
@@ -5170,9 +5294,12 @@ function renderPlannerTab() {
  if (prevSel && seenU.has(sanitizeUsername(prevSel))) partnerSel.value = prevSel;
  }
 
+ const pRollHtml = fTotals.isEstimate
+ ? buildRollingCheatAdviceHtml(selYmd, fTotals.kcal, getEffectiveDailyKcalGoal(isTrainingDay(selYmd)))
+ : "";
  document.getElementById("plannerDaySummary").innerHTML = fTotals.isFreeDay
  ? `<div>${statusTxt}</div>`
- : `<div>${statusTxt} · <strong>${fTotals.kcal} kcal</strong></div>`;
+ : `<div>${statusTxt} · <strong>${fTotals.kcal} kcal</strong></div>${pRollHtml}`;
 
  // Bouw Training-blokjes direct onder Voeding (gekoppelde CSV vervangt de geplande workout zodat er geen dubbele items staan)
  let blocksHtml = "";
