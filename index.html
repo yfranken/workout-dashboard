@@ -5104,6 +5104,7 @@ function renderNutritionTab() {
  <div style="display:flex; gap:6px; align-items:center; margin-left:auto;">
  ${moveSelectHtml}
  <button type="button" class="step-btn" ${onDeleteAttr} style="color:var(--danger); padding:4px 8px; font-size:0.75rem;" title="Verwijderen">✕</button>
+ <button type="button" class="btn-sm" data-close-food-tile="${escapeHtml(tileKey)}" style="padding:4px 8px; font-size:0.74rem;" title="Dichtklappen">Sluit ▲</button>
  </div>
  </div>
  </div>
@@ -5224,7 +5225,13 @@ function renderNutritionTab() {
  const drawerCard = document.getElementById("nutritionAddDrawerCard");
  if (drawerCard) {
  if (state.activeAddSection) {
+ const hostEl = document.getElementById(`secAddHost_${state.activeAddSection}`);
+ if (hostEl && drawerCard.parentElement !== hostEl) {
+ hostEl.appendChild(drawerCard);
+ }
  drawerCard.style.display = "block";
+ drawerCard.style.marginTop = "10px";
+ drawerCard.style.marginBottom = "0";
  const secNames = { ontbijt: "Ontbijt", lunch: "Lunch", tussendoor: "Tussendoor", extra: "Extra" };
  const lblEl = document.getElementById("activeAddSectionTitle");
  if (lblEl) lblEl.textContent = secNames[state.activeAddSection] || "Extra";
@@ -8555,7 +8562,14 @@ function bindEvents() {
  }
  renderNutritionTab();
  if (state.activeAddSection) {
- document.getElementById("nutritionAddDrawerCard")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+ requestAnimationFrame(() => {
+ const dCard = document.getElementById("nutritionAddDrawerCard");
+ if (dCard) {
+ dCard.style.display = "block";
+ dCard.scrollIntoView({ behavior: "smooth", block: "center" });
+ document.getElementById("unifiedSearchInput")?.focus({ preventScroll: true });
+ }
+ });
  }
  return;
  }
@@ -8626,11 +8640,22 @@ function bindEvents() {
  }
  return;
  }
+ const closeTileBtn = e.target.closest("[data-close-food-tile]");
+ if (closeTileBtn) {
+ state.expandedFoodTileKey = null;
+ renderNutritionTab();
+ return;
+ }
  if (e.target.closest("[data-stop-expand]")) return;
  const tile = e.target.closest("[data-toggle-food-tile]");
  if (tile) {
  const key = tile.getAttribute("data-toggle-food-tile");
  state.expandedFoodTileKey = state.expandedFoodTileKey === key ? null : key;
+ renderNutritionTab();
+ return;
+ }
+ if (state.expandedFoodTileKey && !e.target.closest("#nutritionAddDrawerCard") && !e.target.closest("#basisConfigBox") && !e.target.closest("#nutriQuickModeBox") && !e.target.closest("#nutriCalPopup")) {
+ state.expandedFoodTileKey = null;
  renderNutritionTab();
  }
  });
