@@ -1544,33 +1544,35 @@
  </label>
  </div>
 
- <!-- Stap 2: Activiteitsniveau -->
+ <!-- Stap 2: Werk, Stappen & Sportdoel -->
  <div id="onbStep2Box" style="display:none;">
- <h2 style="font-size:1rem; margin:0 0 6px 0;">2. Dagelijks activiteitsniveau</h2>
+ <h2 style="font-size:1rem; margin:0 0 6px 0;">2. Werk, stappen &amp; sportdoel</h2>
  <p style="font-size:0.78rem; color:var(--muted); margin:0 0 10px 0; line-height:1.4;">
- Kies het niveau dat het beste past bij jouw gemiddelde week (werk + beweging):
+ Apart ingesteld zodat een kantoorbaan met veel sport of veel stappen met weinig sport niet scheef wordt berekend.
  </p>
- <div id="onbActivityCards">
- <div class="onb-choice-card" data-onbact="1.2">
- <strong style="font-size:0.84rem; color:var(--text);">Zittend</strong>
- <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">Kantoorwerk, weinig dagelijkse stappen of beweging</div>
+
+ <span class="field-lbl" style="font-weight:700; color:var(--text); margin-bottom:4px;">Werktype:</span>
+ <div class="m3-segmented-group" id="onbWorkSegGroup" role="group" style="margin-bottom:10px;">
+ <button type="button" class="m3-seg-btn active" data-onbwork="desk">Zittend / kantoor</button>
+ <button type="button" class="m3-seg-btn" data-onbwork="standing">Staand / lopend</button>
+ <button type="button" class="m3-seg-btn" data-onbwork="physical">Fysiek zwaar</button>
  </div>
- <div class="onb-choice-card" data-onbact="1.375">
- <strong style="font-size:0.84rem; color:var(--text);">Licht actief</strong>
- <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">1–3× per week licht sporten of regelmatig wandelen</div>
+
+ <span class="field-lbl" style="font-weight:700; color:var(--text); margin-bottom:4px;">Gemiddelde stappen per dag:</span>
+ <div class="pill-row" id="onbStepsPills" style="margin-bottom:10px;">
+ <span class="pill" data-onbsteps="1500">0–2.500</span>
+ <span class="pill" data-onbsteps="3750">2.500–5.000</span>
+ <span class="pill active" data-onbsteps="6500">5.000–7.500</span>
+ <span class="pill" data-onbsteps="9000">7.500–10.000</span>
+ <span class="pill" data-onbsteps="12500">10.000+</span>
  </div>
- <div class="onb-choice-card selected" data-onbact="1.55">
- <strong style="font-size:0.84rem; color:var(--text);">Gemiddeld actief</strong>
- <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">Actieve leefstijl of 3–5× per week gericht trainen</div>
- </div>
- <div class="onb-choice-card" data-onbact="1.725">
- <strong style="font-size:0.84rem; color:var(--text);">Zeer actief</strong>
- <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">Fysiek werk of 6–7× per week intensief sporten</div>
- </div>
- <div class="onb-choice-card" data-onbact="1.9">
- <strong style="font-size:0.84rem; color:var(--text);">Extreem actief</strong>
- <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">Zwaar lichamelijk werk gecombineerd met veel training</div>
- </div>
+
+ <span class="field-lbl" style="font-weight:700; color:var(--text); margin-bottom:4px;">Hoe vaak wil je per week sporten (doel)?</span>
+ <div class="pill-row" id="onbSportPills" style="margin-bottom:4px;">
+ <span class="pill" data-onbsport="0">0–1× / wk</span>
+ <span class="pill active" data-onbsport="3">2–3× / wk</span>
+ <span class="pill" data-onbsport="4.5">4–5× / wk</span>
+ <span class="pill" data-onbsport="6">6+× / wk</span>
  </div>
  </div>
 
@@ -2527,6 +2529,7 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  </div>
  <button type="button" class="btn btn-body" id="btnAddBodyMeasurement">Meting opslaan</button>
  <div id="bmSaveFeedback" class="status-msg"></div>
+ <div id="bmGoalProposalHost"></div>
  </div>
 
  <div class="card">
@@ -2578,13 +2581,33 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
 
  <div class="manual-grid" style="margin-top:4px;">
  <div>
- <span class="field-lbl">Dagelijks activiteitsniveau (buiten sport):</span>
- <select id="cfgUserActivity" style="margin-bottom:4px; padding:8px; font-size:0.8rem;">
- <option value="1.2">Zittend (kantoor, weinig lopen)</option>
- <option value="1.375">Licht actief (1–3×/wk licht bewegen)</option>
- <option value="1.55">Gemiddeld actief (actieve baan / 3–5× sport)</option>
- <option value="1.725">Zeer actief (fysiek werk / 6–7× sport)</option>
- <option value="1.9">Extreem actief (zwaar fysiek werk + sport)</option>
+ <span class="field-lbl">Werktype:</span>
+ <select id="cfgUserWorkType" style="margin-bottom:4px; padding:8px; font-size:0.8rem;">
+ <option value="desk">Zittend / kantoor</option>
+ <option value="standing">Staand / lopend</option>
+ <option value="physical">Fysiek zwaar werk</option>
+ </select>
+ </div>
+ <div>
+ <span class="field-lbl">Gem. stappen per dag:</span>
+ <select id="cfgUserDailySteps" style="margin-bottom:4px; padding:8px; font-size:0.8rem;">
+ <option value="1500">0–2.500 stappen</option>
+ <option value="3750">2.500–5.000 stappen</option>
+ <option value="6500">5.000–7.500 stappen</option>
+ <option value="9000">7.500–10.000 stappen</option>
+ <option value="12500">10.000+ stappen</option>
+ </select>
+ </div>
+ </div>
+
+ <div class="manual-grid" style="margin-top:4px;">
+ <div>
+ <span class="field-lbl">Sportdoel per week:</span>
+ <select id="cfgUserWeeklySport" style="margin-bottom:4px; padding:8px; font-size:0.8rem;">
+ <option value="0">0–1× per week</option>
+ <option value="3">2–3× per week</option>
+ <option value="4.5">4–5× per week</option>
+ <option value="6">6+× per week</option>
  </select>
  </div>
  <div>
@@ -2726,7 +2749,7 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <div class="card">
  <h2>
  <span>Ontwikkellijst (Roadmap)</span>
- <span class="badge">2 gepland</span>
+ <span class="badge">3 gepland</span>
  </h2>
  <div style="display:flex; flex-direction:column; gap:8px; font-size:0.78rem;">
  <div class="meal-row" style="margin-bottom:0; align-items:flex-start; flex-direction:column; gap:4px;">
@@ -2745,6 +2768,15 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  </div>
  <span style="color:var(--muted); line-height:1.4;">
  Motiverend beloningssysteem voor kleine dagelijkse stappen met streaks, behaalbare badges en punten waarmee o.a. een <em>Streak Freeze</em> kan worden aangeschaft.
+ </span>
+ </div>
+ <div class="meal-row" style="margin-bottom:0; align-items:flex-start; flex-direction:column; gap:4px;">
+ <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+ <strong style="color:var(--accent);">3. Stappen importeren vanuit Activity Tracker</strong>
+ <span class="badge">Gepland</span>
+ </div>
+ <span style="color:var(--muted); line-height:1.4;">
+ Automatisch of via bestand importeren van het dagelijkse aantal stappen vanuit een activity tracker (zoals Garmin Connect of Apple Health) om het energieverbruik en voedingsadvies nog nauwkeuriger bij te sturen.
  </span>
  </div>
  </div>
@@ -3063,6 +3095,9 @@ let state = {
  heightCm: null,
  weightKg: null,
  weightDeferred: false,
+ workType: "desk",
+ dailyStepsGoal: 6500,
+ weeklySportGoal: 3,
  activityFactor: 1.55,
  goalType: "lean_bulk",
  manualOverride: false,
@@ -3108,7 +3143,8 @@ let state = {
  dinnerPickerOpen: false,
  calYear: new Date().getFullYear(),
  calMonth: new Date().getMonth(),
- selectedPlannerDate: TODAY_YMD
+ selectedPlannerDate: TODAY_YMD,
+ dismissedGoalProposalKey: safeParseJSON("dismissed_goal_proposal_v1", "")
 };
 
 let nextChartAnimation = true;
@@ -3689,7 +3725,11 @@ async function pullFromCloud(forceOverwriteLocal = false) {
  const remoteTs = new Date(data.updated_at).getTime() || 0;
  const localTs = new Date(localStorage.getItem("cloud_last_sync_at_" + uid) || 0).getTime() || 0;
  const hasAnyLocalData = state.garminSets.length > 0 || state.hevySets.length > 0 || state.bodyMeasurements.length > 0 || Object.keys(state.foodLogs).length > 0 || Object.keys(state.plannedWorkouts).length > 0;
- if (forceOverwriteLocal || !hasAnyLocalData || remoteTs >= localTs) {
+ const remoteHevyLen = Array.isArray(data.payload?.hevySets) ? data.payload.hevySets.length : 0;
+ const localHasNewerCsv = (state.hevySets.length > remoteHevyLen);
+ if (!forceOverwriteLocal && localHasNewerCsv) {
+ await pushToCloudNow();
+ } else if (forceOverwriteLocal || !hasAnyLocalData || remoteTs >= localTs) {
  await applySyncPayload(data.payload, true);
  if (data.updated_at) localStorage.setItem("cloud_last_sync_at_" + uid, data.updated_at);
  }
@@ -3859,6 +3899,180 @@ function getLatestWeightKg() {
  return 78;
 }
 
+function computeCompositeActivityFactor(p) {
+ const prof = p || {};
+ const hasExplicitComponents = prof.workType !== undefined || prof.dailyStepsGoal !== undefined || prof.weeklySportGoal !== undefined;
+ if (!hasExplicitComponents) {
+ return Math.max(1.15, Math.min(2.1, Number(prof.activityFactor) || 1.55));
+ }
+ const workMap = { desk: 1.16, standing: 1.28, physical: 1.42 };
+ const wMult = workMap[prof.workType] || 1.16;
+ const steps = Math.max(0, Number(prof.dailyStepsGoal ?? 6500));
+ const stepBonus = Math.max(0, Math.min(0.30, (steps / 10000) * 0.22));
+ const sportDays = Math.max(0, Math.min(7, Number(prof.weeklySportGoal ?? 3)));
+ const sportBonus = sportDays * 0.042;
+ return Number(Math.max(1.15, Math.min(2.05, wMult + stepBonus + sportBonus)).toFixed(3));
+}
+
+
+function computeAdaptiveCalorieProposal() {
+ const sortedBm = [...(state.bodyMeasurements || [])]
+ .filter(m => m && m.date && Number(m.weight) > 30)
+ .sort((a, b) => a.date.localeCompare(b.date));
+
+ const p = state.userProfile || {};
+ const baselineCalc = calculatePersonalizedNutritionGoals(p);
+ const curRest = Number(state.nutriGoals?.kcalRest || baselineCalc.kcalRest);
+ const curTrain = Number(state.nutriGoals?.kcalTrain || baselineCalc.kcalTrain);
+ const curAll = Number(state.nutriGoals?.kcalAll || baselineCalc.kcalAll);
+ const isSplit = state.nutriGoals?.splitByTrainingDay !== false;
+ const curAvgGoal = isSplit ? Math.round((curRest * 4 + curTrain * 3) / 7) : curAll;
+
+ // Verzamel gelogde voeding van de laatste 21 dagen (vrije dagen & 0-dagen uitgesloten)
+ const foodEntries = [];
+ const nowDt = new Date(TODAY_YMD + "T12:00:00");
+ for (let i = 1; i <= 21; i++) {
+ const d = new Date(nowDt);
+ d.setDate(nowDt.getDate() - i);
+ const ymd = formatYMD(d);
+ const t = computeDayNutrition(ymd);
+ if (!t.isFreeDay && (t.completed || t.touched) && t.kcal >= 900) {
+ foodEntries.push({ ymd, kcal: t.kcal, p: t.p });
+ }
+ }
+
+ const goalType = p.goalType || "lean_bulk";
+ const expectedWeeklyDeltaKg = {
+ lean_bulk: 0.20,
+ bulk: 0.35,
+ maintain: 0.0,
+ recomp: -0.05,
+ cut_mild: -0.35
+ }[goalType] ?? 0.15;
+
+ let suggestedDelta = 0;
+ let reasonText = "";
+ let proposalKey = "";
+
+ if (sortedBm.length >= 2 && foodEntries.length >= 5) {
+ const latest = sortedBm[sortedBm.length - 1];
+ // Zoek een meting 10 tot 45 dagen vóór de laatste meting
+ let prev = null;
+ for (let i = sortedBm.length - 2; i >= 0; i--) {
+ const diffD = Math.round((new Date(latest.date + "T12:00:00") - new Date(sortedBm[i].date + "T12:00:00")) / 86400000);
+ if (diffD >= 10 && diffD <= 56) { prev = sortedBm[i]; break; }
+ }
+ if (!prev) prev = sortedBm[sortedBm.length - 2];
+
+ const daysSpan = Math.max(7, Math.round((new Date(latest.date + "T12:00:00") - new Date(prev.date + "T12:00:00")) / 86400000));
+ const weeksSpan = daysSpan / 7;
+ const actualWeeklyDeltaKg = (latest.weight - prev.weight) / weeksSpan;
+ const avgIntake = Math.round(foodEntries.reduce((s, e) => s + e.kcal, 0) / foodEntries.length);
+
+ // 1 kg lichaamsgewicht-verandering ~ 7000 kcal => per week 1000 kcal/dag verschil
+ const rateErrorKgPerWk = expectedWeeklyDeltaKg - actualWeeklyDeltaKg;
+ const rawAdj = Math.round((rateErrorKgPerWk * 750) / 10) * 10;
+ const clampedAdj = Math.max(-250, Math.min(250, rawAdj));
+
+ if (Math.abs(clampedAdj) >= 80) {
+ const targetCenter = Math.max(1400, Math.round((avgIntake + clampedAdj) / 10) * 10);
+ suggestedDelta = targetCenter - curAvgGoal;
+ const signW = (latest.weight - prev.weight) >= 0 ? "+" : "";
+ reasonText = `Metingen (${formatShortNL(prev.date)} → ${formatShortNL(latest.date)}): <strong>${signW}${(latest.weight - prev.weight).toFixed(1)} kg</strong> bij gem. <strong>${avgIntake} kcal/dag</strong>.`;
+ proposalKey = `bm_${latest.date}_${targetCenter}`;
+ }
+ }
+
+ // Fallback: profiel/activiteit/nieuw gewicht wijkt >= 100 kcal af van huidig ingesteld doel
+ if (!proposalKey) {
+ const profileDiff = baselineCalc.kcalAll - curAvgGoal;
+ if (Math.abs(profileDiff) >= 100) {
+ suggestedDelta = Math.round(profileDiff / 10) * 10;
+ const latestDate = sortedBm.length > 0 ? sortedBm[sortedBm.length - 1].date : "profiel";
+ reasonText = `Op basis van je huidige lichaamsgewicht (${baselineCalc.weightUsed} kg), werktype, stappen en sportdoel wijkt je behoefte af van je huidige doel.`;
+ proposalKey = `prof_${latestDate}_${baselineCalc.kcalAll}`;
+ }
+ }
+
+ if (!proposalKey || Math.abs(suggestedDelta) < 70) return null;
+ if (state.dismissedGoalProposalKey === proposalKey) return null;
+
+ const newAll = Math.max(1300, Math.round((curAll + suggestedDelta) / 10) * 10);
+ const newRest = Math.max(1250, Math.round((curRest + suggestedDelta) / 10) * 10);
+ const newTrain = Math.max(1350, Math.round((curTrain + suggestedDelta) / 10) * 10);
+
+ return {
+ key: proposalKey,
+ delta: suggestedDelta,
+ reasonText,
+ curAll, curRest, curTrain,
+ newAll, newRest, newTrain,
+ isSplit,
+ protein: baselineCalc.protein,
+ fat: baselineCalc.fat,
+ carbs: Math.max(60, Math.round(((isSplit ? Math.round((newRest * 4 + newTrain * 3) / 7) : newAll) - baselineCalc.protein * 4 - baselineCalc.fat * 9) / 4))
+ };
+}
+
+function renderAdaptiveGoalProposalCardHtml(contextId) {
+ const prop = computeAdaptiveCalorieProposal();
+ if (!prop) return "";
+ const p = state.userProfile || {};
+ const workVal = p.workType || "desk";
+ const stepsVal = Number(p.dailyStepsGoal ?? 6500);
+ const sign = prop.delta >= 0 ? "+" : "";
+ const curStr = prop.isSplit ? `${prop.curRest} / ${prop.curTrain} kcal` : `${prop.curAll} kcal`;
+ const newStr = prop.isSplit ? `${prop.newRest} / ${prop.newTrain} kcal` : `${prop.newAll} kcal`;
+
+ return `
+ <div class="day-mode-banner" style="border-color:var(--accent-hevy); background:rgba(16,185,129,0.09); margin-top:10px; margin-bottom:10px;" data-goal-proposal-box="${escapeHtml(contextId)}">
+ <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+ <strong style="color:var(--accent-hevy); font-size:0.84rem;">🎯 Voorstel aanpassing voedingsdoel (${sign}${prop.delta} kcal)</strong>
+ <span class="m3-status-chip chip-good">Bevestiging vereist</span>
+ </div>
+ <div style="font-size:0.75rem; color:var(--text); line-height:1.4; margin-bottom:8px;">
+ ${prop.reasonText}
+ </div>
+
+ <div style="background:#0f172a; border:1px solid var(--card-border); border-radius:9px; padding:8px; margin-bottom:8px;">
+ <div style="font-size:0.72rem; font-weight:700; color:var(--accent); margin-bottom:5px;">
+ Kloppen je werkactiviteit en dagelijks aantal stappen nog?
+ </div>
+ <div class="manual-grid" style="margin-top:0;">
+ <div>
+ <span class="field-lbl">Werktype:</span>
+ <select data-prop-work style="margin-bottom:0; padding:6px; font-size:0.76rem;">
+ <option value="desk" ${workVal === "desk" ? "selected" : ""}>Zittend / kantoor</option>
+ <option value="standing" ${workVal === "standing" ? "selected" : ""}>Staand / lopend</option>
+ <option value="physical" ${workVal === "physical" ? "selected" : ""}>Fysiek zwaar</option>
+ </select>
+ </div>
+ <div>
+ <span class="field-lbl">Gem. stappen / dag:</span>
+ <select data-prop-steps style="margin-bottom:0; padding:6px; font-size:0.76rem;">
+ <option value="1500" ${stepsVal <= 2500 ? "selected" : ""}>0–2.500 stappen</option>
+ <option value="3750" ${stepsVal > 2500 && stepsVal <= 5000 ? "selected" : ""}>2.500–5.000 stappen</option>
+ <option value="6500" ${stepsVal > 5000 && stepsVal <= 7500 ? "selected" : ""}>5.000–7.500 stappen</option>
+ <option value="9000" ${stepsVal > 7500 && stepsVal <= 10000 ? "selected" : ""}>7.500–10.000 stappen</option>
+ <option value="12500" ${stepsVal > 10000 ? "selected" : ""}>10.000+ stappen</option>
+ </select>
+ </div>
+ </div>
+ </div>
+
+ <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.76rem; margin-bottom:8px; padding:6px 8px; background:rgba(15,23,42,0.65); border-radius:8px;">
+ <span style="color:var(--muted);">Huidig: <strong>${curStr}</strong></span>
+ <span style="color:var(--accent-hevy); font-weight:700;">Voorstel: ${newStr}</span>
+ </div>
+
+ <div style="display:grid; grid-template-columns: 1.6fr 1fr; gap:6px;">
+ <button type="button" class="btn btn-hevy" data-accept-goal-proposal="${escapeHtml(prop.key)}" style="margin-top:0; padding:8px; font-size:0.8rem;">✓ Bevestig &amp; pas toe</button>
+ <button type="button" class="btn btn-sm" data-dismiss-goal-proposal="${escapeHtml(prop.key)}" style="margin-top:0; height:36px;">Nu niet</button>
+ </div>
+ </div>
+ `;
+}
+
 function calculatePersonalizedNutritionGoals(profileOverride = null) {
  const p = profileOverride || state.userProfile || {};
  const sex = p.sex === "female" ? "female" : "male";
@@ -3868,7 +4082,7 @@ function calculatePersonalizedNutritionGoals(profileOverride = null) {
  const weightKg = (latestScan && Number(latestScan.weight) > 30 && !p._useInputWeight)
  ? Number(latestScan.weight)
  : Math.max(35, Math.min(250, Number(p.weightKg) || getLatestWeightKg()));
- const actFactor = Math.max(1.15, Math.min(2.1, Number(p.activityFactor) || 1.55));
+ const actFactor = computeCompositeActivityFactor(p);
  const goalType = p.goalType || "lean_bulk";
 
  let bmr = 0;
@@ -5626,7 +5840,7 @@ function handleFileUpload(event, source) {
  feedback.textContent = "CSV verwerken...";
  Papa.parse(file, {
  header: true, skipEmptyLines: true,
- transformHeader: h => h.replace(/^﻿/, "").trim(),
+ transformHeader: h => h.replace(/^\uFEFF/, "").trim(),
  complete: async function(results) {
  const rows = results.data || [];
  const parsed = [];
@@ -5653,17 +5867,36 @@ function handleFileUpload(event, source) {
  workoutDurationMin, setDurationSec, rawExercise, weight, reps
  });
  }
+
+ // Sorteer chronologisch (oud -> nieuw) zodat nieuwste sessies altijd achteraan staan
+ parsed.sort((a, b) => a.dateMs - b.dateMs);
+
+ const prevList = source === "garmin" ? (state.garminSets || []) : (state.hevySets || []);
+ const prevCount = prevList.length;
+ const addedSets = Math.max(0, parsed.length - prevCount);
+ const newestEntry = parsed.length > 0 ? parsed[parsed.length - 1] : null;
+ const newestInfo = newestEntry ? ` · Nieuwste: ${formatShortNL(newestEntry.dateDay)} (${newestEntry.workoutTitle})` : "";
+
  state.trOffset = 0;
  state.ovOffset = 0;
  state.bodyPeriodOffset = 0;
  if (source === "garmin") { state.garminSets = parsed; await saveDataset("garmin", parsed); }
  else { state.hevySets = parsed; await saveDataset("hevy", parsed); }
- reconcileCsvWithPlannedWorkouts(true);
+
+ // Markeer lokaal tijdstip als nieuwer zodat pullFromCloud deze update niet kan terugdraaien
+ if (currentAuthUser) {
+ localStorage.setItem("cloud_last_sync_at_" + currentAuthUser.id, new Date().toISOString());
+ }
+
+ reconcileCsvWithPlannedWorkouts(false);
  refreshAll();
- feedback.textContent = `Succes! ${parsed.length} sets geladen voor ${source.toUpperCase()} (vanaf 21-02-2025).`;
+
+ const diffStr = prevCount > 0 && addedSets > 0 ? ` (+${addedSets} nieuw)` : "";
+ feedback.textContent = `Succes! ${parsed.length} sets geladen${diffStr} voor ${source.toUpperCase()}${newestInfo}.`;
  if (supaClient && currentAuthUser) {
+ if (cloudPushTimer) { clearTimeout(cloudPushTimer); cloudPushTimer = null; }
  await pushToCloudNow();
- feedback.textContent = `Succes! ${parsed.length} sets opgeslagen & gesynct voor ${source.toUpperCase()}.`;
+ feedback.textContent = `Succes! ${parsed.length} sets opgeslagen & gesynct${diffStr} voor ${source.toUpperCase()}${newestInfo}.`;
  }
  event.target.value = "";
  }
@@ -6375,7 +6608,10 @@ function renderMinimalOverview() {
  `;
  }
 
+ const ovProposalHtml = renderAdaptiveGoalProposalCardHtml("overview");
+
  wrap.innerHTML = `
+ ${ovProposalHtml}
  <div class="m3-action-tile" data-jump-tab="nutrition">
  <div class="m3-tile-head">
  <span class="m3-tile-cat">🍽️ Voeding</span>
@@ -7000,6 +7236,9 @@ function renderBodyMeasurementsTab() {
  { label: "Romp Spier", data: list.map(m => m.buikS), borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.1)", fill: true, tension: 0.25, pointRadius: 3.5, yAxisID: "y", spanGaps: true },
  { label: "Romp Vet", data: list.map(m => m.buikV), borderColor: "#ec4899", tension: 0.25, pointRadius: 3.5, yAxisID: "y1", spanGaps: true }
  ]);
+
+ const bmPropHost = document.getElementById("bmGoalProposalHost");
+ if (bmPropHost) bmPropHost.innerHTML = renderAdaptiveGoalProposalCardHtml("body");
 
  document.getElementById("bmTableBody").innerHTML = [...filteredList].reverse().map(m => `
  <tr>
@@ -7890,6 +8129,51 @@ function bindEvents() {
  }
 
 
+
+
+ document.addEventListener("click", e => {
+ const acceptBtn = e.target.closest("[data-accept-goal-proposal]");
+ if (acceptBtn) {
+ e.stopPropagation();
+ const box = acceptBtn.closest("[data-goal-proposal-box]");
+ const selWork = box?.querySelector("[data-prop-work]")?.value || state.userProfile?.workType || "desk";
+ const selSteps = Number(box?.querySelector("[data-prop-steps]")?.value ?? state.userProfile?.dailyStepsGoal ?? 6500);
+ state.userProfile = {
+ ...(state.userProfile || {}),
+ workType: selWork,
+ dailyStepsGoal: selSteps,
+ activityFactor: computeCompositeActivityFactor({ ...(state.userProfile || {}), workType: selWork, dailyStepsGoal: selSteps }),
+ manualOverride: false
+ };
+ localStorage.setItem("user_bio_profile_v1", JSON.stringify(state.userProfile));
+
+ const prop = computeAdaptiveCalorieProposal();
+ if (prop) {
+ state.nutriGoals = {
+ splitByTrainingDay: prop.isSplit,
+ kcalAll: prop.newAll,
+ kcalRest: prop.newRest,
+ kcalTrain: prop.newTrain,
+ protein: prop.protein,
+ carbs: prop.carbs,
+ fat: prop.fat
+ };
+ state.dismissedGoalProposalKey = prop.key;
+ localStorage.setItem("dismissed_goal_proposal_v1", JSON.stringify(prop.key));
+ saveFoodState();
+ }
+ refreshAll();
+ return;
+ }
+ const dismissBtn = e.target.closest("[data-dismiss-goal-proposal]");
+ if (dismissBtn) {
+ e.stopPropagation();
+ const pKey = dismissBtn.getAttribute("data-dismiss-goal-proposal") || "";
+ state.dismissedGoalProposalKey = pKey;
+ localStorage.setItem("dismissed_goal_proposal_v1", JSON.stringify(pKey));
+ refreshAll();
+ }
+ });
 
  bindSegmentedButtonGroup("ovModeSegGroup", "data-ovmode", mode => {
  state.ovExtendedView = (mode === "charts");
@@ -9963,7 +10247,9 @@ function bindEvents() {
  const heightEl = document.getElementById("cfgUserHeight");
  const weightEl = document.getElementById("cfgUserWeight");
  const weightHintEl = document.getElementById("cfgWeightSourceHint");
- const actEl = document.getElementById("cfgUserActivity");
+ const workEl = document.getElementById("cfgUserWorkType");
+ const stepsEl = document.getElementById("cfgUserDailySteps");
+ const sportEl = document.getElementById("cfgUserWeeklySport");
  const goalEl = document.getElementById("cfgUserGoalType");
 
  if (sexEl) sexEl.value = p.sex || "male";
@@ -9975,7 +10261,9 @@ function bindEvents() {
  ? `(uit meting ${formatShortNL(latestScan.date)})`
  : "";
  }
- if (actEl) actEl.value = String(p.activityFactor ?? 1.55);
+ if (workEl) workEl.value = p.workType || "desk";
+ if (stepsEl) stepsEl.value = String(p.dailyStepsGoal ?? 6500);
+ if (sportEl) sportEl.value = String(p.weeklySportGoal ?? 3);
  if (goalEl) goalEl.value = p.goalType || "lean_bulk";
 
  const calc = calculatePersonalizedNutritionGoals({
@@ -9985,7 +10273,9 @@ function bindEvents() {
  heightCm: heightEl ? Number(heightEl.value) : (p.heightCm || 180),
  weightKg: weightEl ? Number(weightEl.value) : effectiveW,
  _useInputWeight: true,
- activityFactor: actEl ? Number(actEl.value) : (p.activityFactor ?? 1.55),
+ workType: workEl ? workEl.value : (p.workType || "desk"),
+ dailyStepsGoal: stepsEl ? Number(stepsEl.value) : (p.dailyStepsGoal ?? 6500),
+ weeklySportGoal: sportEl ? Number(sportEl.value) : (p.weeklySportGoal ?? 3),
  goalType: goalEl ? goalEl.value : (p.goalType || "lean_bulk")
  });
 
@@ -10020,7 +10310,7 @@ function bindEvents() {
  renderPlannerTab();
  });
 
- ["cfgUserSex", "cfgUserBirthDate", "cfgUserHeight", "cfgUserWeight", "cfgUserActivity", "cfgUserGoalType"].forEach(id => {
+ ["cfgUserSex", "cfgUserBirthDate", "cfgUserHeight", "cfgUserWeight", "cfgUserWorkType", "cfgUserDailySteps", "cfgUserWeeklySport", "cfgUserGoalType"].forEach(id => {
  document.getElementById(id)?.addEventListener("input", () => {
  const calc = calculatePersonalizedNutritionGoals({
  sex: document.getElementById("cfgUserSex")?.value || "male",
@@ -10029,7 +10319,9 @@ function bindEvents() {
  heightCm: Number(document.getElementById("cfgUserHeight")?.value) || 180,
  weightKg: Number(document.getElementById("cfgUserWeight")?.value) || 78,
  _useInputWeight: true,
- activityFactor: Number(document.getElementById("cfgUserActivity")?.value) || 1.55,
+ workType: document.getElementById("cfgUserWorkType")?.value || "desk",
+ dailyStepsGoal: Number(document.getElementById("cfgUserDailySteps")?.value ?? 6500),
+ weeklySportGoal: Number(document.getElementById("cfgUserWeeklySport")?.value ?? 3),
  goalType: document.getElementById("cfgUserGoalType")?.value || "lean_bulk"
  });
  renderProfileCalcPreviewBox(calc);
@@ -10042,7 +10334,10 @@ function bindEvents() {
  const age = birthDate ? getAgeFromBirthDate(birthDate, 32) : (state.userProfile?.age || 32);
  const heightCm = Math.max(120, Math.min(230, Number(document.getElementById("cfgUserHeight")?.value) || 180));
  const weightKg = Math.max(35, Math.min(250, Number(document.getElementById("cfgUserWeight")?.value) || getLatestWeightKg()));
- const activityFactor = Number(document.getElementById("cfgUserActivity")?.value) || 1.55;
+ const workType = document.getElementById("cfgUserWorkType")?.value || "desk";
+ const dailyStepsGoal = Number(document.getElementById("cfgUserDailySteps")?.value ?? 6500);
+ const weeklySportGoal = Number(document.getElementById("cfgUserWeeklySport")?.value ?? 3);
+ const activityFactor = computeCompositeActivityFactor({ workType, dailyStepsGoal, weeklySportGoal });
  const goalType = document.getElementById("cfgUserGoalType")?.value || "lean_bulk";
  const keepSplit = state.nutriGoals?.splitByTrainingDay !== false;
 
@@ -10052,6 +10347,9 @@ function bindEvents() {
  age,
  heightCm,
  weightKg,
+ workType,
+ dailyStepsGoal,
+ weeklySportGoal,
  activityFactor,
  goalType,
  manualOverride: false,
@@ -10155,7 +10453,10 @@ function bindEvents() {
  onbDraft.weightKg = hasScanW ? Number(scan.weight) : (p.weightKg || "");
  onbDraft.weightDeferred = !hasScanW && Boolean(p.weightDeferred);
  onbDraft.heightCm = p.heightCm || "";
- onbDraft.activityFactor = Number(p.activityFactor) || 1.55;
+ onbDraft.workType = p.workType || "desk";
+ onbDraft.dailyStepsGoal = Number(p.dailyStepsGoal ?? 6500);
+ onbDraft.weeklySportGoal = Number(p.weeklySportGoal ?? 3);
+ onbDraft.activityFactor = computeCompositeActivityFactor(p);
  onbDraft.goalType = p.goalType || "lean_bulk";
 
  const bEl = document.getElementById("onbBirthDateInp");
@@ -10171,8 +10472,14 @@ function bindEvents() {
  document.querySelectorAll("#onbSexSegGroup .m3-seg-btn").forEach(b => {
  b.classList.toggle("active", b.getAttribute("data-onbsex") === onbDraft.sex);
  });
- document.querySelectorAll("#onbActivityCards .onb-choice-card").forEach(c => {
- c.classList.toggle("selected", Number(c.getAttribute("data-onbact")) === onbDraft.activityFactor);
+ document.querySelectorAll("#onbWorkSegGroup .m3-seg-btn").forEach(b => {
+ b.classList.toggle("active", b.getAttribute("data-onbwork") === onbDraft.workType);
+ });
+ document.querySelectorAll("#onbStepsPills .pill").forEach(pl => {
+ pl.classList.toggle("active", Number(pl.getAttribute("data-onbsteps")) === onbDraft.dailyStepsGoal);
+ });
+ document.querySelectorAll("#onbSportPills .pill").forEach(pl => {
+ pl.classList.toggle("active", Number(pl.getAttribute("data-onbsport")) === onbDraft.weeklySportGoal);
  });
  document.querySelectorAll("#onbGoalCards .onb-choice-card").forEach(c => {
  c.classList.toggle("selected", c.getAttribute("data-onbgoal") === onbDraft.goalType);
@@ -10226,11 +10533,23 @@ function bindEvents() {
  syncOnbWeightInputState();
  });
 
- document.getElementById("onbActivityCards")?.addEventListener("click", e => {
- const card = e.target.closest("[data-onbact]");
- if (!card) return;
- onbDraft.activityFactor = Number(card.getAttribute("data-onbact")) || 1.55;
- document.querySelectorAll("#onbActivityCards .onb-choice-card").forEach(c => c.classList.toggle("selected", c === card));
+ bindSegmentedButtonGroup("onbWorkSegGroup", "data-onbwork", w => {
+ onbDraft.workType = w;
+ onbDraft.activityFactor = computeCompositeActivityFactor(onbDraft);
+ });
+ document.getElementById("onbStepsPills")?.addEventListener("click", e => {
+ const pill = e.target.closest("[data-onbsteps]");
+ if (!pill) return;
+ onbDraft.dailyStepsGoal = Number(pill.getAttribute("data-onbsteps")) || 6500;
+ document.querySelectorAll("#onbStepsPills .pill").forEach(p => p.classList.toggle("active", p === pill));
+ onbDraft.activityFactor = computeCompositeActivityFactor(onbDraft);
+ });
+ document.getElementById("onbSportPills")?.addEventListener("click", e => {
+ const pill = e.target.closest("[data-onbsport]");
+ if (!pill) return;
+ onbDraft.weeklySportGoal = Number(pill.getAttribute("data-onbsport")) || 3;
+ document.querySelectorAll("#onbSportPills .pill").forEach(p => p.classList.toggle("active", p === pill));
+ onbDraft.activityFactor = computeCompositeActivityFactor(onbDraft);
  });
 
  document.getElementById("onbGoalCards")?.addEventListener("click", e => {
@@ -10283,6 +10602,7 @@ function bindEvents() {
  }
 
  if (onbCurrentStep === 2) {
+ onbDraft.activityFactor = computeCompositeActivityFactor(onbDraft);
  onbCurrentStep = 3;
  renderOnboardingStepUI();
  return;
@@ -10294,6 +10614,7 @@ function bindEvents() {
  const resolvedWeight = (scan && Number(scan.weight) > 30)
  ? Number(scan.weight)
  : (onbDraft.weightDeferred ? null : Number(onbDraft.weightKg));
+ const compFactor = computeCompositeActivityFactor(onbDraft);
  state.userProfile = {
  sex: onbDraft.sex,
  birthDate: onbDraft.birthDate,
@@ -10301,7 +10622,10 @@ function bindEvents() {
  heightCm: Number(onbDraft.heightCm),
  weightKg: resolvedWeight,
  weightDeferred: Boolean(onbDraft.weightDeferred && !(scan && Number(scan.weight) > 30)),
- activityFactor: Number(onbDraft.activityFactor),
+ workType: onbDraft.workType || "desk",
+ dailyStepsGoal: Number(onbDraft.dailyStepsGoal ?? 6500),
+ weeklySportGoal: Number(onbDraft.weeklySportGoal ?? 3),
+ activityFactor: compFactor,
  goalType: onbDraft.goalType,
  manualOverride: false,
  onboardingCompleted: true
