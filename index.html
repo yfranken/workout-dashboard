@@ -9442,11 +9442,12 @@ function bindEvents() {
  }
  });
  document.getElementById("drinkVolButtons").addEventListener("click", e => {
+ e.stopPropagation();
  if (e.target.id === "btnCancelDrinkPick") { state.selectedDrinkId = null; renderNutritionTab(); return; }
  const btn = e.target.closest("[data-add-drink-ml]");
  if (!btn || !state.selectedDrinkId) return;
  const ml = Number(btn.getAttribute("data-add-drink-ml"));
- const dr = DEFAULT_DRINKS.find(x => x.id === state.selectedDrinkId);
+ const dr = [...state.customDrinks, ...DEFAULT_DRINKS].find(x => x.id === state.selectedDrinkId);
  if (!dr) return;
  const log = getOrCreateFoodDay(state.selectedNutriDate);
  const f = ml / 100;
