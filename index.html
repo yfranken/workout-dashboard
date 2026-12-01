@@ -9020,7 +9020,7 @@ function bindEvents() {
  if (ex) {
  log.extras.splice(idx, 1);
  const cleanName = String(ex.baseName || ex.name || "Drankje").replace(/^🍽️\s*/, "").trim();
- const mlMatch = cleanName.match(/(\d{2,4})\s*ml/i);
+ const mlMatch = cleanName.match(/(\d{2,4})\s*ml\b/i);
  const ml = mlMatch ? Math.max(10, Number(mlMatch[1])) : (ex.grams && Number(ex.grams) >= 10 ? Number(ex.grams) : 250);
  const factor = ml / 100;
  const kcal = Math.round(Number(ex.kcal || 0));
@@ -10039,9 +10039,9 @@ function bindEvents() {
  return;
  }
  const combinedHint = `${qDesc} ${res.title}`.toLowerCase();
- const looksLikeDrink = /ml|cl|liter|weizen|bier|wijn|latte|cappuccino|koffie|thee|cola|fanta|sprite|sap|juice|smoothie|shake|drank|chocomel|fristi|yogho|limonade|red bull|monster/.test(combinedHint);
- const mlMatch = combinedHint.match(/(\d{2,4})\s*ml/);
- const clMatch = combinedHint.match(/(\d{1,3})\s*cl/);
+ const looksLikeDrink = /ml\b|cl\b|liter|weizen|bier|wijn|latte|cappuccino|koffie|thee|cola|fanta|sprite|sap|juice|smoothie|shake|drank|chocomel|fristi|yogho|limonade|red bull|monster/.test(combinedHint);
+ const mlMatch = combinedHint.match(/(\d{2,4})\s*ml\b/);
+ const clMatch = combinedHint.match(/(\d{1,3})\s*cl\b/);
  const defaultMl = mlMatch ? Number(mlMatch[1]) : (clMatch ? Number(clMatch[1]) * 10 : 250);
 
  const aiItem = {
