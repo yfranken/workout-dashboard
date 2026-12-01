@@ -2125,12 +2125,16 @@
  </div>
 
  <!-- Avondeten onderaan binnen Dagmenu -->
- <div class="m3-nutri-sec-card" style="margin-top:4px;">
+ <div class="m3-nutri-sec-card" data-nutri-sec="avondeten" style="margin-top:4px;">
  <div class="m3-nutri-sec-head" style="margin-bottom:8px;">
  <div class="m3-nutri-sec-title">
  <span>🍽️ Avondeten</span>
+ <span id="secTotal_avondeten" style="font-size:0.72rem; color:var(--muted); font-weight:600;">0 kcal</span>
  </div>
+ <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
  <button type="button" class="btn-sm btn-accent" id="btnToggleWeekmenuPaste" style="color:#0f172a;">+ Plak eigen weekmenu</button>
+ <button type="button" class="m3-nutri-add-tile" data-open-sec-add="avondeten">+ Toevoegen</button>
+ </div>
  </div>
 
  <div id="weekmenuPasteBox" style="display:none; background:#0f172a; padding:10px; border-radius:10px; border:1px solid var(--accent); margin-bottom:10px;">
@@ -2145,6 +2149,8 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  </div>
 
  <div id="dinnerContainer"></div>
+ <div id="secList_avondeten" style="margin-top:8px;"></div>
+ <div id="secAddHost_avondeten"></div>
  </div>
 
  <!-- Hydratatietracker onderaan in Dagmenu -->
@@ -2175,6 +2181,7 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <span class="pill" data-tsec="ontbijt">🌅 Ontbijt</span>
  <span class="pill" data-tsec="lunch">🥪 Lunch</span>
  <span class="pill" data-tsec="tussendoor">🍎 Tussendoor</span>
+ <span class="pill" data-tsec="avondeten">🍽️ Avondeten</span>
  <span class="pill active" data-tsec="extra">➕ Extra</span>
  </div>
 
@@ -2575,6 +2582,10 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  </div>
  <div>
  <span class="field-lbl">Gewicht (kg) <span id="cfgWeightSourceHint" style="color:var(--accent);"></span>:</span>
+ <select id="cfgUserWeightSourceSel" style="display:none; margin-bottom:4px; padding:8px; font-size:0.8rem;">
+ <option value="scan" id="optWeightFromScan">Ingelezen van lichaamsmeting</option>
+ <option value="manual">Handmatig gewicht invullen</option>
+ </select>
  <input type="number" step="0.1" id="cfgUserWeight" min="35" max="250" placeholder="78.0" style="margin-bottom:4px;" />
  </div>
  </div>
@@ -3856,6 +3867,7 @@ function saveFoodState() {
  localStorage.setItem("food_favs_v1", JSON.stringify(state.foodFavorites));
  localStorage.setItem("custom_foods_v1", JSON.stringify(state.customFoods));
  localStorage.setItem("custom_drinks_v1", JSON.stringify(state.customDrinks));
+ localStorage.setItem("user_bio_profile_v1", JSON.stringify(state.userProfile));
  localStorage.setItem("nutri_goals_v1", JSON.stringify(state.nutriGoals));
  localStorage.setItem("basis_items_v1", JSON.stringify(state.basisItems));
  scheduleCloudPush();
@@ -4079,9 +4091,10 @@ function calculatePersonalizedNutritionGoals(profileOverride = null) {
  const age = p.birthDate ? getAgeFromBirthDate(p.birthDate, Number(p.age) || 32) : Math.max(14, Math.min(100, Number(p.age) || 32));
  const heightCm = Math.max(120, Math.min(230, Number(p.heightCm) || 180));
  const latestScan = getLatestBodyScan();
- const weightKg = (latestScan && Number(latestScan.weight) > 30 && !p._useInputWeight)
+ const useScan = (p.weightFromScan !== false) && latestScan && Number(latestScan.weight) > 30;
+ const weightKg = (useScan && !p._useInputWeight)
  ? Number(latestScan.weight)
- : Math.max(35, Math.min(250, Number(p.weightKg) || getLatestWeightKg()));
+ : Math.max(35, Math.min(250, Number(p.weightKg) || (latestScan && Number(latestScan.weight) > 30 ? Number(latestScan.weight) : 78)));
  const actFactor = computeCompositeActivityFactor(p);
  const goalType = p.goalType || "lean_bulk";
 
@@ -5076,20 +5089,21 @@ function renderNutritionTab() {
 
  renderBasisConfigPanel();
 
- const sections = ["ontbijt", "lunch", "tussendoor", "extra"];
- const secTiles = { ontbijt: [], lunch: [], tussendoor: [], extra: [] };
- const secKcal = { ontbijt: 0, lunch: 0, tussendoor: 0, extra: 0 };
+ const sections = ["ontbijt", "lunch", "tussendoor", "avondeten", "extra"];
+ const secTiles = { ontbijt: [], lunch: [], tussendoor: [], avondeten: [], extra: [] };
+ const secKcal = { ontbijt: 0, lunch: 0, tussendoor: 0, avondeten: 0, extra: 0 };
 
  function buildSectionSelectHtml(curSec, attrName, attrVal) {
  return `<select class="meal-sec-select" ${attrName}="${escapeHtml(attrVal)}" title="Verplaats naar ander eetmoment">
  <option value="ontbijt" ${curSec === "ontbijt" ? "selected" : ""}>🌅 Ontbijt</option>
  <option value="lunch" ${curSec === "lunch" ? "selected" : ""}>🥪 Lunch</option>
  <option value="tussendoor" ${curSec === "tussendoor" ? "selected" : ""}>🍎 Tussendoor</option>
+ <option value="avondeten" ${curSec === "avondeten" ? "selected" : ""}>🍽️ Avondeten</option>
  <option value="extra" ${curSec === "extra" ? "selected" : ""}>➕ Extra</option>
  </select>`;
  }
 
- function renderFoodTileHtml(tileKey, titleText, qtyText, macrosObj, isBasis, drawerControlsHtml, moveSelectHtml, onDeleteAttr) {
+ function renderFoodTileHtml(tileKey, titleText, qtyText, macrosObj, isBasis, drawerControlsHtml, moveSelectHtml, onDeleteAttr, switchTypeBtnHtml = "") {
  const isExp = state.expandedFoodTileKey === tileKey;
  const basisBadge = isBasis ? `<span class="m3-basis-tag" title="Onderdeel van basisdag">📌</span>` : "";
  const compactSub = showAllMac
@@ -5101,7 +5115,8 @@ function renderNutritionTab() {
  ${renderMacroShareHtml(macrosObj, totals, { kcal: goalKcal, p: goalP, c: goalC, f: goalF })}
  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-top:7px;">
  ${drawerControlsHtml}
- <div style="display:flex; gap:6px; align-items:center; margin-left:auto;">
+ <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-left:auto;">
+ ${switchTypeBtnHtml}
  ${moveSelectHtml}
  <button type="button" class="step-btn" ${onDeleteAttr} style="color:var(--danger); padding:4px 8px; font-size:0.75rem;" title="Verwijderen">✕</button>
  <button type="button" class="btn-sm" data-close-food-tile="${escapeHtml(tileKey)}" style="padding:4px 8px; font-size:0.74rem;" title="Dichtklappen">Sluit ▲</button>
@@ -5178,7 +5193,8 @@ function renderNutritionTab() {
  false,
  drinkStepperHtml,
  buildSectionSelectHtml(targetSec, "data-drink-sec-move", idx),
- `data-del-drink="${idx}"`
+ `data-del-drink="${idx}"`,
+ `<button type="button" class="btn-sm" data-switch-drink-to-food="${idx}" style="padding:4px 8px; font-size:0.73rem; color:var(--accent-hevy);" title="Zet dit item om naar eten">⇄ Eten</button>`
  ));
  });
 
@@ -5208,16 +5224,30 @@ function renderNutritionTab() {
  false,
  drawerControls,
  buildSectionSelectHtml(targetSec, "data-extra-sec-move", idx),
- `data-del-extra="${idx}"`
+ `data-del-extra="${idx}"`,
+ `<button type="button" class="btn-sm" data-switch-food-to-drink="${idx}" style="padding:4px 8px; font-size:0.73rem; color:var(--accent);" title="Zet dit item om naar drinken (telt mee voor vochtbalans)">⇄ Drinken</button>`
  ));
  });
 
+ if (log.dinner && log.dinner.confirmed) {
+ const dMult = Number(log.dinner.portionMult ?? 1);
+ secKcal.avondeten += Number(log.dinner.kcal || 0) * dMult;
+ }
  sections.forEach(sec => {
- document.getElementById(`secTotal_${sec}`).textContent = `${Math.round(secKcal[sec])} kcal`;
+ const totEl = document.getElementById(`secTotal_${sec}`);
+ if (totEl) totEl.textContent = `${Math.round(secKcal[sec])} kcal`;
  const listEl = document.getElementById(`secList_${sec}`);
+ if (listEl) {
+ if (sec === "avondeten") {
+ listEl.innerHTML = secTiles[sec].length > 0
+ ? `<div class="m3-food-tiles-grid">${secTiles[sec].join("")}</div>`
+ : "";
+ } else {
  listEl.innerHTML = secTiles[sec].length > 0
  ? `<div class="m3-food-tiles-grid">${secTiles[sec].join("")}</div>`
  : `<div style="font-size:0.74rem; color:var(--muted); padding:2px 4px;">Nog geen items.</div>`;
+ }
+ }
 
  const addBtnEl = document.querySelector(`[data-open-sec-add="${sec}"]`);
  if (addBtnEl) addBtnEl.classList.toggle("active", state.activeAddSection === sec);
@@ -5232,7 +5262,7 @@ function renderNutritionTab() {
  drawerCard.style.display = "block";
  drawerCard.style.marginTop = "10px";
  drawerCard.style.marginBottom = "0";
- const secNames = { ontbijt: "Ontbijt", lunch: "Lunch", tussendoor: "Tussendoor", extra: "Extra" };
+ const secNames = { ontbijt: "Ontbijt", lunch: "Lunch", tussendoor: "Tussendoor", avondeten: "Avondeten", extra: "Extra" };
  const lblEl = document.getElementById("activeAddSectionTitle");
  if (lblEl) lblEl.textContent = secNames[state.activeAddSection] || "Extra";
  } else {
@@ -8654,7 +8684,7 @@ function bindEvents() {
  renderNutritionTab();
  return;
  }
- if (state.expandedFoodTileKey && !e.target.closest("#nutritionAddDrawerCard") && !e.target.closest("#basisConfigBox") && !e.target.closest("#nutriQuickModeBox") && !e.target.closest("#nutriCalPopup")) {
+ if (state.expandedFoodTileKey && !e.target.closest("#nutritionAddDrawerCard") && !e.target.closest("#basisConfigBox") && !e.target.closest("#nutriQuickModeBox") && !e.target.closest("#nutriCalPopup") && !e.target.closest("#secList_avondeten")) {
  state.expandedFoodTileKey = null;
  renderNutritionTab();
  }
@@ -8883,7 +8913,7 @@ function bindEvents() {
  }
 
  // Gecombineerde interactie op alle 4 subkopjes (Dynamische Basisdag items + Dranken + Extra etenswaren)
- document.getElementById("daySectionsContainer").addEventListener("click", e => {
+ function handleNutritionSectionTileClick(e) {
  const toggleEditBtn = e.target.closest("[data-toggle-meal-edit]");
  if (toggleEditBtn) {
  const key = toggleEditBtn.getAttribute("data-toggle-meal-edit");
@@ -8938,6 +8968,72 @@ function bindEvents() {
  log.basisOverrides[bId] = 0;
  log.touched = true;
  saveFoodState(); renderNutritionTab(); renderPlannerTab();
+ return;
+ }
+
+ const switchDrinkToFood = e.target.closest("[data-switch-drink-to-food]");
+ if (switchDrinkToFood) {
+ const idx = Number(switchDrinkToFood.getAttribute("data-switch-drink-to-food"));
+ const log = getOrCreateFoodDay(state.selectedNutriDate);
+ const d = log.drinks[idx];
+ if (d) {
+ log.drinks.splice(idx, 1);
+ const cleanName = String(d.name || "Item").replace(/^🥤\s*/, "").trim();
+ const newIdx = log.extras.length;
+ log.extras.push({
+ name: cleanName,
+ baseName: cleanName,
+ section: d.section || "extra",
+ mult: 1,
+ baseKcal: Math.round(Number(d.kcal || 0)),
+ baseP: Number(Number(d.p || 0).toFixed(1)),
+ baseC: Number(Number(d.c || 0).toFixed(1)),
+ baseF: Number(Number(d.f || 0).toFixed(1)),
+ kcal: Math.round(Number(d.kcal || 0)),
+ p: Number(Number(d.p || 0).toFixed(1)),
+ c: Number(Number(d.c || 0).toFixed(1)),
+ f: Number(Number(d.f || 0).toFixed(1))
+ });
+ log.touched = true;
+ state.expandedFoodTileKey = `extra:${newIdx}`;
+ saveFoodState(); renderNutritionTab(); renderPlannerTab();
+ }
+ return;
+ }
+
+ const switchFoodToDrink = e.target.closest("[data-switch-food-to-drink]");
+ if (switchFoodToDrink) {
+ const idx = Number(switchFoodToDrink.getAttribute("data-switch-food-to-drink"));
+ const log = getOrCreateFoodDay(state.selectedNutriDate);
+ const ex = log.extras[idx];
+ if (ex) {
+ log.extras.splice(idx, 1);
+ const cleanName = String(ex.baseName || ex.name || "Drankje").replace(/^🍽️\s*/, "").trim();
+ const mlMatch = cleanName.match(/(\d{2,4})\s*ml/i);
+ const ml = mlMatch ? Math.max(10, Number(mlMatch[1])) : (ex.grams && Number(ex.grams) >= 10 ? Number(ex.grams) : 250);
+ const factor = ml / 100;
+ const kcal = Math.round(Number(ex.kcal || 0));
+ const p = Number(Number(ex.p || 0).toFixed(1));
+ const c = Number(Number(ex.c || 0).toFixed(1));
+ const f = Number(Number(ex.f || 0).toFixed(1));
+ const newIdx = log.drinks.length;
+ log.drinks.push({
+ name: cleanName,
+ ml,
+ section: ex.section || "extra",
+ kcal100: factor > 0 ? Number((kcal / factor).toFixed(2)) : kcal,
+ p100: factor > 0 ? Number((p / factor).toFixed(2)) : p,
+ c100: factor > 0 ? Number((c / factor).toFixed(2)) : c,
+ f100: factor > 0 ? Number((f / factor).toFixed(2)) : f,
+ kcal,
+ p,
+ c,
+ f
+ });
+ log.touched = true;
+ state.expandedFoodTileKey = `drink:${newIdx}`;
+ saveFoodState(); renderNutritionTab(); renderPlannerTab();
+ }
  return;
  }
 
@@ -9012,7 +9108,10 @@ function bindEvents() {
  }
  });
 
- document.getElementById("daySectionsContainer").addEventListener("change", e => {
+ document.getElementById("daySectionsContainer").addEventListener("click", handleNutritionSectionTileClick);
+ document.getElementById("secList_avondeten")?.addEventListener("click", handleNutritionSectionTileClick);
+
+ function handleNutritionSectionTileChange(e) {
  const basisSecSel = e.target.closest("[data-basis-sec-move]");
  if (basisSecSel) {
  const bId = basisSecSel.getAttribute("data-basis-sec-move");
@@ -9082,7 +9181,9 @@ function bindEvents() {
  const idx = Number(extraInp.getAttribute("data-extra-grams"));
  updateExtraItemGrams(idx, Number(extraInp.value) || 100);
  }
- });
+ }
+ document.getElementById("daySectionsContainer").addEventListener("change", handleNutritionSectionTileChange);
+ document.getElementById("secList_avondeten")?.addEventListener("change", handleNutritionSectionTileChange);
 
 
  // Optie 3: Snelle voedingsstatus / grove schatting in Planner
@@ -9597,17 +9698,14 @@ function bindEvents() {
 
  function renderNoResultsWithAiBtn(queryText, existingLocalHtml) {
  const resEl = document.getElementById("unifiedSearchResults");
- if (existingLocalHtml) {
- resEl.innerHTML = existingLocalHtml;
- return;
- }
- resEl.innerHTML = `
- <div style="padding:10px; background:#0f172a; border:1px dashed var(--card-border); border-radius:10px; text-align:center;">
- <div style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">Geen resultaten voor "${escapeHtml(queryText)}".</div>
+ const aiFallbackBox = `
+ <div style="padding:10px; background:#0f172a; border:1px dashed var(--card-border); border-radius:10px; text-align:center; ${existingLocalHtml ? "margin-top:8px;" : ""}">
+ <div style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">${existingLocalHtml ? `Niet het juiste resultaat voor "${escapeHtml(queryText)}"?` : `Geen resultaten voor "${escapeHtml(queryText)}".`}</div>
  <button type="button" class="btn-sm btn-accent" id="btnEstimateSearchAi" data-ai-query="${escapeHtml(queryText)}" style="color:#0f172a; padding:6px 12px;">Laat AI een inschatting maken</button>
  <div id="searchAiStatus" style="font-size:0.74rem; color:var(--muted); margin-top:6px; display:none;"></div>
  </div>
  `;
+ resEl.innerHTML = (existingLocalHtml || "") + aiFallbackBox;
  }
 
  async function fetchOpenFoodFactsReliable(query, signal) {
@@ -9855,11 +9953,54 @@ function bindEvents() {
  });
 
  document.getElementById("unifiedSearchResults").addEventListener("click", async e => {
+ const aiTypeBtn = e.target.closest("[data-ai-est-type]");
+ if (aiTypeBtn) {
+ const chosenType = aiTypeBtn.getAttribute("data-ai-est-type");
+ document.querySelectorAll("[data-ai-est-type]").forEach(b => {
+ b.classList.toggle("active", b.getAttribute("data-ai-est-type") === chosenType);
+ });
+ const foodRow = document.getElementById("aiEstFoodQtyRow");
+ const drinkRow = document.getElementById("aiEstDrinkMlRow");
+ if (foodRow) foodRow.style.display = chosenType === "food" ? "flex" : "none";
+ if (drinkRow) drinkRow.style.display = chosenType === "drink" ? "flex" : "none";
+ return;
+ }
+
  const confirmAiBtn = e.target.closest("#btnConfirmAiEstimate");
  if (confirmAiBtn) {
  const item = JSON.parse(confirmAiBtn.getAttribute("data-ai-item"));
+ const activeTypeBtn = document.querySelector("[data-ai-est-type].active");
+ const chosenType = activeTypeBtn ? activeTypeBtn.getAttribute("data-ai-est-type") : "food";
+ if (chosenType === "drink") {
+ const ml = Math.max(10, Number(document.getElementById("inpAiEstDrinkMl")?.value) || 250);
+ const log = getOrCreateFoodDay(state.selectedNutriDate);
+ const sec = state.selectedTargetSection || "extra";
+ const factor = ml / 100;
+ const kcal = Math.round(Number(item.kcalUnit || 0));
+ const p = Number(item.pUnit || 0);
+ const c = Number(item.cUnit || 0);
+ const f = Number(item.fUnit || 0);
+ log.drinks.push({
+ name: item.name,
+ ml,
+ section: sec,
+ kcal100: factor > 0 ? Number((kcal / factor).toFixed(2)) : kcal,
+ p100: factor > 0 ? Number((p / factor).toFixed(2)) : p,
+ c100: factor > 0 ? Number((c / factor).toFixed(2)) : c,
+ f100: factor > 0 ? Number((f / factor).toFixed(2)) : f,
+ kcal,
+ p,
+ c,
+ f
+ });
+ log.touched = true;
+ saveFoodState();
+ renderNutritionTab();
+ renderPlannerTab();
+ } else {
  const mult = Math.max(0.1, Number(document.getElementById("inpAiEstPortion")?.value) || 1);
  addFoodItemToLog(item, mult);
+ }
  document.getElementById("unifiedSearchInput").value = "";
  syncUnifiedClearBtn();
  document.getElementById("unifiedSearchResults").innerHTML = "";
@@ -9886,6 +10027,12 @@ function bindEvents() {
  if (stEl) { stEl.style.display = "block"; stEl.style.color = "var(--accent-garmin)"; stEl.textContent = res.error; }
  return;
  }
+ const combinedHint = `${qDesc} ${res.title}`.toLowerCase();
+ const looksLikeDrink = /ml|cl|liter|weizen|bier|wijn|latte|cappuccino|koffie|thee|cola|fanta|sprite|sap|juice|smoothie|shake|drank|chocomel|fristi|yogho|limonade|red bull|monster/.test(combinedHint);
+ const mlMatch = combinedHint.match(/(\d{2,4})\s*ml/);
+ const clMatch = combinedHint.match(/(\d{1,3})\s*cl/);
+ const defaultMl = mlMatch ? Number(mlMatch[1]) : (clMatch ? Number(clMatch[1]) * 10 : 250);
+
  const aiItem = {
  id: "ai_" + Date.now(),
  name: res.title,
@@ -9901,11 +10048,20 @@ function bindEvents() {
  <div style="font-size:0.72rem; color:var(--accent); font-weight:700; margin-bottom:4px;">✨ AI-inschatting klaar ter bevestiging</div>
  <div style="font-size:0.86rem; font-weight:700; color:var(--text);">${escapeHtml(res.title)}</div>
  <div style="font-size:0.75rem; color:var(--muted); margin-top:2px;">${res.kcal} kcal · ${res.p}g eiwit · ${res.c}g kh · ${res.f}g vet</div>
+ <div class="m3-segmented-group" role="group" aria-label="Toevoegen als eten of drinken" style="margin-top:8px;">
+ <button type="button" class="m3-seg-btn ${!looksLikeDrink ? "active" : ""}" data-ai-est-type="food">🍽️ Eten</button>
+ <button type="button" class="m3-seg-btn ${looksLikeDrink ? "active" : ""}" data-ai-est-type="drink">🥤 Drinken</button>
+ </div>
  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; flex-wrap:wrap;">
- <div style="display:flex; align-items:center; gap:5px; font-size:0.75rem; color:var(--muted);">
+ <div id="aiEstFoodQtyRow" style="display:${!looksLikeDrink ? "flex" : "none"}; align-items:center; gap:5px; font-size:0.75rem; color:var(--muted);">
  <span>Portie:</span>
  <input type="number" id="inpAiEstPortion" value="1" step="0.5" min="0.1" class="step-val-input" style="width:52px !important; padding:4px 2px !important;" />
  <span>×</span>
+ </div>
+ <div id="aiEstDrinkMlRow" style="display:${looksLikeDrink ? "flex" : "none"}; align-items:center; gap:5px; font-size:0.75rem; color:var(--muted);">
+ <span>Hoeveelheid:</span>
+ <input type="number" id="inpAiEstDrinkMl" value="${defaultMl}" step="10" min="10" class="step-val-input" style="width:58px !important; padding:4px 2px !important;" />
+ <span>ml</span>
  </div>
  <div style="display:flex; gap:6px; margin-left:auto;">
  <button type="button" class="btn-sm" id="btnCancelAiEstimate">Annuleren</button>
@@ -10266,11 +10422,17 @@ function bindEvents() {
  function syncProfileAndGoalsUI() {
  const p = state.userProfile || {};
  const latestScan = getLatestBodyScan();
- const effectiveW = (latestScan && Number(latestScan.weight) > 30) ? Number(latestScan.weight) : (Number(p.weightKg) || 78);
+ const hasScan = Boolean(latestScan && Number(latestScan.weight) > 30);
+ const useScan = hasScan && (p.weightFromScan !== false);
+ const effectiveW = useScan
+ ? Number(latestScan.weight)
+ : (Number(p.weightKg) || (hasScan ? Number(latestScan.weight) : 78));
 
  const sexEl = document.getElementById("cfgUserSex");
  const birthEl = document.getElementById("cfgUserBirthDate");
  const heightEl = document.getElementById("cfgUserHeight");
+ const weightSrcSel = document.getElementById("cfgUserWeightSourceSel");
+ const scanOptEl = document.getElementById("optWeightFromScan");
  const weightEl = document.getElementById("cfgUserWeight");
  const weightHintEl = document.getElementById("cfgWeightSourceHint");
  const workEl = document.getElementById("cfgUserWorkType");
@@ -10281,10 +10443,25 @@ function bindEvents() {
  if (sexEl) sexEl.value = p.sex || "male";
  if (birthEl) birthEl.value = p.birthDate || "";
  if (heightEl) heightEl.value = p.heightCm || 180;
- if (weightEl) weightEl.value = effectiveW;
+
+ if (weightSrcSel && scanOptEl) {
+ if (hasScan) {
+ weightSrcSel.style.display = "block";
+ scanOptEl.textContent = `Ingelezen van lichaamsmeting (${formatShortNL(latestScan.date)})`;
+ weightSrcSel.value = useScan ? "scan" : "manual";
+ } else {
+ weightSrcSel.style.display = "none";
+ }
+ }
+
+ if (weightEl) {
+ weightEl.value = effectiveW;
+ weightEl.readOnly = Boolean(useScan);
+ weightEl.style.opacity = useScan ? "0.78" : "1";
+ }
  if (weightHintEl) {
- weightHintEl.textContent = (latestScan && Number(latestScan.weight) > 30)
- ? `(uit meting ${formatShortNL(latestScan.date)})`
+ weightHintEl.textContent = hasScan
+ ? (useScan ? `· Ingelezen van lichaamsmeting (${formatShortNL(latestScan.date)})` : "· Handmatig")
  : "";
  }
  if (workEl) workEl.value = p.workType || "desk";
@@ -10354,12 +10531,57 @@ function bindEvents() {
  });
  });
 
+ document.getElementById("cfgUserWeightSourceSel")?.addEventListener("change", e => {
+ const isScanMode = e.target.value === "scan";
+ const latestScan = getLatestBodyScan();
+ const weightInp = document.getElementById("cfgUserWeight");
+ if (!state.userProfile) state.userProfile = {};
+ state.userProfile.weightFromScan = isScanMode;
+ if (isScanMode && latestScan && Number(latestScan.weight) > 30) {
+ if (weightInp) {
+ weightInp.value = Number(latestScan.weight);
+ weightInp.readOnly = true;
+ weightInp.style.opacity = "0.78";
+ }
+ } else if (weightInp) {
+ weightInp.readOnly = false;
+ weightInp.style.opacity = "1";
+ if (!Number(weightInp.value) && latestScan && Number(latestScan.weight) > 30) {
+ weightInp.value = Number(latestScan.weight);
+ }
+ weightInp.focus();
+ }
+ localStorage.setItem("user_bio_profile_v1", JSON.stringify(state.userProfile));
+ const calcLive = calculatePersonalizedNutritionGoals({
+ sex: document.getElementById("cfgUserSex")?.value || "male",
+ birthDate: document.getElementById("cfgUserBirthDate")?.value || "",
+ age: state.userProfile?.age ?? 32,
+ heightCm: Number(document.getElementById("cfgUserHeight")?.value) || 180,
+ weightKg: isScanMode && latestScan ? Number(latestScan.weight) : (Number(weightInp?.value) || 78),
+ _useInputWeight: !isScanMode,
+ weightFromScan: isScanMode,
+ workType: document.getElementById("cfgUserWorkType")?.value || "desk",
+ dailyStepsGoal: Number(document.getElementById("cfgUserDailySteps")?.value ?? 6500),
+ weeklySportGoal: Number(document.getElementById("cfgUserWeeklySport")?.value ?? 3),
+ goalType: document.getElementById("cfgUserGoalType")?.value || "lean_bulk"
+ });
+ renderProfileCalcPreviewBox(calcLive);
+ });
+
  document.getElementById("btnRecalcNutriGoals")?.addEventListener("click", () => {
+ const latestScan = getLatestBodyScan();
+ const hasScan = Boolean(latestScan && Number(latestScan.weight) > 30);
+ const srcSelVal = document.getElementById("cfgUserWeightSourceSel")?.value;
+ const weightFromScan = hasScan ? (srcSelVal ? srcSelVal === "scan" : (state.userProfile?.weightFromScan !== false)) : false;
+
  const sex = document.getElementById("cfgUserSex")?.value || "male";
  const birthDate = document.getElementById("cfgUserBirthDate")?.value || "";
  const age = birthDate ? getAgeFromBirthDate(birthDate, 32) : (state.userProfile?.age || 32);
  const heightCm = Math.max(120, Math.min(230, Number(document.getElementById("cfgUserHeight")?.value) || 180));
- const weightKg = Math.max(35, Math.min(250, Number(document.getElementById("cfgUserWeight")?.value) || getLatestWeightKg()));
+ const rawInpW = Number(document.getElementById("cfgUserWeight")?.value);
+ const weightKg = weightFromScan && hasScan
+ ? Number(latestScan.weight)
+ : Math.max(35, Math.min(250, rawInpW || (hasScan ? Number(latestScan.weight) : 78)));
  const workType = document.getElementById("cfgUserWorkType")?.value || "desk";
  const dailyStepsGoal = Number(document.getElementById("cfgUserDailySteps")?.value ?? 6500);
  const weeklySportGoal = Number(document.getElementById("cfgUserWeeklySport")?.value ?? 3);
@@ -10368,11 +10590,13 @@ function bindEvents() {
  const keepSplit = state.nutriGoals?.splitByTrainingDay !== false;
 
  state.userProfile = {
+ ...(state.userProfile || {}),
  sex,
  birthDate,
  age,
  heightCm,
  weightKg,
+ weightFromScan,
  workType,
  dailyStepsGoal,
  weeklySportGoal,
@@ -10382,7 +10606,7 @@ function bindEvents() {
  onboardingCompleted: true
  };
 
- const calc = calculatePersonalizedNutritionGoals({ ...state.userProfile, _useInputWeight: true });
+ const calc = calculatePersonalizedNutritionGoals({ ...state.userProfile, _useInputWeight: !weightFromScan });
  state.nutriGoals = {
  splitByTrainingDay: keepSplit,
  kcalAll: calc.kcalAll,
