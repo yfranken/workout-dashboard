@@ -4556,7 +4556,8 @@ function buildRollingCheatAdviceHtml(ymd, currentDayKcal, currentDayGoal) {
  msg = `Weeksaldo: <strong>+${bal.surplusKcal} kcal</strong> t.o.v. weekschema. Je hebt nog geplande trainingen staan (${plannedLabels.slice(0, 2).join(", ")}) — als je deze uitvoert, maakt deze cheat day voor je weekbalans nauwelijks uit.`;
  } else if (bal.remainingDaysCount > 0 && bal.avgRemKcal) {
  chip = `<span class="m3-status-chip chip-info">Bijsturen</span>`;
- const diffPerDay = bal.avgRemKcal - Math.round(bal.remainingDaysCount ? (bal.remainingDaysCount * 2600) / bal.remainingDaysCount : 2600);
+ const baseRemAvgGoal = bal.remainingDaysCount > 0 ? Math.round((bal.weekGoalKcal) / 7) : getEffectiveDailyKcalGoal(false);
+ const diffPerDay = bal.avgRemKcal - baseRemAvgGoal;
  const paceHint = diffPerDay < -150 ? "iets rustiger aan doen (kleine porties)" : "gewoon rustig op schema blijven";
  msg = `Weeksaldo: <strong>+${bal.surplusKcal} kcal</strong>. Houd de komende ${bal.remainingDaysCount} dag(en) gem. <strong>${bal.avgRemKcal} kcal</strong> aan (eiwit gelijk houden) en doe het ${paceHint} — of plan een extra training in de Planner.`;
  } else {
@@ -4997,8 +4998,11 @@ function renderNutritionTab() {
  <button type="button" class="btn-sm btn-accent" data-set-nutri-mode="normal" style="color:#0f172a;">Terug naar loggen</button>
  </div>
  `;
- } else if (totals.isEstimate) {
- const rollHtml = buildRollingCheatAdviceHtml(ymd, totals.kcal, getEffectiveDailyKcalGoal(trainDay));
+ } else {
+ const rollHtml = (!totals.isFreeDay && (totals.touched || totals.completed || totals.kcal > 0))
+ ? buildRollingCheatAdviceHtml(ymd, totals.kcal, getEffectiveDailyKcalGoal(trainDay))
+ : "";
+ if (totals.isEstimate) {
  modeCont.innerHTML = `
  <div class="day-mode-banner">
  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -5011,8 +5015,15 @@ function renderNutritionTab() {
  ${rollHtml}
  </div>
  `;
+ } else if (rollHtml) {
+ modeCont.innerHTML = `
+ <div class="day-mode-banner">
+ ${rollHtml}
+ </div>
+ `;
  } else {
  modeCont.innerHTML = "";
+ }
  }
  }
 
@@ -5545,7 +5556,7 @@ function renderPlannerTab() {
  if (prevSel && seenU.has(sanitizeUsername(prevSel))) partnerSel.value = prevSel;
  }
 
- const pRollHtml = fTotals.isEstimate
+ const pRollHtml = (!fTotals.isFreeDay && (fTotals.touched || fTotals.completed || fTotals.kcal > 0))
  ? buildRollingCheatAdviceHtml(selYmd, fTotals.kcal, getEffectiveDailyKcalGoal(isTrainingDay(selYmd)))
  : "";
  document.getElementById("plannerDaySummary").innerHTML = fTotals.isFreeDay
