@@ -1681,6 +1681,7 @@
  <div class="period-options-block">
  <div class="m3-btn-group-row">
  <div class="m3-segmented-group" id="ovRangeChips" role="group" aria-label="Periode">
+ <button type="button" class="m3-seg-btn" data-range="3m">3 maanden</button>
  <button type="button" class="m3-seg-btn active" data-range="12m">12 maanden</button>
  <button type="button" class="m3-seg-btn" data-range="ytd" id="ovYtdBtn">2026</button>
  <button type="button" class="m3-seg-btn" data-range="all">Altijd</button>
@@ -2287,6 +2288,7 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <div class="period-options-block">
  <div class="m3-btn-group-row">
  <div class="m3-segmented-group" id="trRangeChips" role="group" aria-label="Periode">
+ <button type="button" class="m3-seg-btn" data-trrange="3m">3 maanden</button>
  <button type="button" class="m3-seg-btn active" data-trrange="12m">12 maanden</button>
  <button type="button" class="m3-seg-btn" data-trrange="ytd" id="trYtdBtn">2026</button>
  <button type="button" class="m3-seg-btn" data-trrange="all">Altijd</button>
@@ -2439,6 +2441,7 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <div class="period-options-block">
  <div class="m3-btn-group-row">
  <div class="m3-segmented-group" id="bodyPeriodPills" role="group" aria-label="Periode">
+ <button type="button" class="m3-seg-btn" data-bperiod="3m">3 maanden</button>
  <button type="button" class="m3-seg-btn active" data-bperiod="12m">12 maanden</button>
  <button type="button" class="m3-seg-btn" data-bperiod="ytd" id="bodyYtdBtn">2026</button>
  <button type="button" class="m3-seg-btn" data-bperiod="all">Altijd</button>
@@ -2957,7 +2960,7 @@ function formatMonthYearNL(ymd) {
 
 function formatPeriodHeaderLabel(startYmd, endYmd, rangeKey, hasData = true) {
  if (!hasData || !startYmd || !endYmd) return "Geen data";
- if (rangeKey === "12m" || rangeKey === "ytd" || rangeKey === "all") {
+ if (rangeKey === "3m" || rangeKey === "12m" || rangeKey === "ytd" || rangeKey === "all") {
  return `${formatMonthYearNL(startYmd)} - ${formatMonthYearNL(endYmd)}`;
  }
  return `${formatShortNL(startYmd)} – ${formatShortNL(endYmd)}`;
@@ -6365,6 +6368,7 @@ function updateTrainingTilesOnly() {
 
 function applyGranularityVisibilityForRange(granGroupId, attrName, currentGran, rangeKey) {
  const allowedByRange = {
+ "3m": ["week", "month"],
  "12m": ["week", "month"],
  "ytd": ["week", "month"],
  "all": ["month", "year"]
@@ -8240,7 +8244,7 @@ function bindEvents() {
  state.ovRange = newRange;
  state.ovOffset = 0;
  if (newRange === "all" && state.ovGranularity === "week") state.ovGranularity = "month";
- if ((newRange === "ytd" || newRange === "12m") && state.ovGranularity === "year") state.ovGranularity = "month";
+ if ((newRange === "3m" || newRange === "ytd" || newRange === "12m") && state.ovGranularity === "year") state.ovGranularity = newRange === "3m" ? "week" : "month";
  try {
  localStorage.setItem("pref_ov_range_v1", JSON.stringify(state.ovRange));
  localStorage.setItem("pref_ov_gran_v1", JSON.stringify(state.ovGranularity));
@@ -8553,7 +8557,7 @@ function bindEvents() {
  state.trRange = newRange;
  state.trOffset = 0;
  if (newRange === "all" && state.trGranularity === "week") state.trGranularity = "month";
- if ((newRange === "ytd" || newRange === "12m") && state.trGranularity === "year") state.trGranularity = "week";
+ if ((newRange === "3m" || newRange === "ytd" || newRange === "12m") && state.trGranularity === "year") state.trGranularity = "week";
  try {
  localStorage.setItem("pref_tr_range_v1", JSON.stringify(state.trRange));
  localStorage.setItem("pref_tr_gran_v1", JSON.stringify(state.trGranularity));
@@ -10972,7 +10976,7 @@ function bindEvents() {
  bindSegmentedButtonGroup("bodyPeriodPills", "data-bperiod", newRange => {
  state.bodyPeriod = newRange;
  state.bodyPeriodOffset = 0;
- if ((newRange === "ytd" || newRange === "12m") && state.bodyGranularity === "year") {
+ if ((newRange === "3m" || newRange === "ytd" || newRange === "12m") && state.bodyGranularity === "year") {
  state.bodyGranularity = "raw";
  }
  try {
