@@ -3907,9 +3907,17 @@ async function pullFromCloud(forceOverwriteLocal = false) {
  const hasAnyLocalData = state.garminSets.length > 0 || state.hevySets.length > 0 || state.bodyMeasurements.length > 0 || Object.keys(state.foodLogs).length > 0 || Object.keys(state.plannedWorkouts).length > 0;
  const remoteHevyLen = Array.isArray(data.payload?.hevySets) ? data.payload.hevySets.length : 0;
  const localHasNewerCsv = (state.hevySets.length > remoteHevyLen);
- if (!forceOverwriteLocal && localHasNewerCsv) {
+ const hasLocalUserProfile = Boolean(
+ (state.userProfile && state.userProfile.birthDate) ||
+ Number(state.userProfile?.heightCm) >= 120 ||
+ Number(state.userProfile?.weightKg) >= 35
+ );
+ const localIsNewer = !forceOverwriteLocal && localTs > 0 && (remoteTs === 0 || localTs > remoteTs + 2000) && (localHasNewerCsv || hasLocalUserProfile);
+ const keepLocalGarmin = !forceOverwriteLocal && Array.isArray(state.garminSets) && state.garminSets.length > 0 && (!Array.isArray(data.payload?.garminSets) || data.payload.garminSets.length === 0);
+ const keepLocalHevy = !forceOverwriteLocal && Array.isArray(state.hevySets) && state.hevySets.length > 0 && (!Array.isArray(data.payload?.hevySets) || data.payload.hevySets.length === 0);
+ if (localIsNewer || keepLocalGarmin || keepLocalHevy) {
  await pushToCloudNow();
- } else if (forceOverwriteLocal || !hasAnyLocalData || remoteTs >= localTs) {
+ } else if (forceOverwriteLocal || !hasAnyLocalData || remoteTs >= localTs || localTs === 0) {
  await applySyncPayload(data.payload, true);
  if (data.updated_at) localStorage.setItem("cloud_last_sync_at_" + uid, data.updated_at);
  }
@@ -4039,6 +4047,9 @@ function saveFoodState() {
  localStorage.setItem("user_bio_profile_v1", JSON.stringify(state.userProfile));
  localStorage.setItem("nutri_goals_v1", JSON.stringify(state.nutriGoals));
  localStorage.setItem("basis_items_v1", JSON.stringify(state.basisItems));
+ if (!isApplyingRemote && currentAuthUser) {
+ try { localStorage.setItem("cloud_last_sync_at_" + currentAuthUser.id, new Date().toISOString()); } catch (e) {}
+ }
  scheduleCloudPush();
 }
 // === SPORT MET-WAARDEN & PLANNER WORKOUT HELPERS ===
@@ -7533,6 +7544,7 @@ function refreshAll() {
  document.getElementById("smartOverloadToggle").checked = Boolean(state.smartOverload);
 
  if (typeof syncProfileAndGoalsUI === "function") syncProfileAndGoalsUI();
+ if (typeof updateSettingsDomainStates === "function") updateSettingsDomainStates();
  const urlInp = document.getElementById("cfgSupaUrl");
  const keyInp = document.getElementById("cfgSupaKey");
  if (urlInp) urlInp.value = adminSupaOverride.url || "";
@@ -10617,8 +10629,10 @@ function bindEvents() {
  }
 
  function updateSettingsDomainStates() {
- const hasGarmin = Array.isArray(state.garminSets) && state.garminSets.length > 0;
- const hasHevy = Array.isArray(state.hevySets) && state.hevySets.length > 0;
+ const gLen = Array.isArray(state.garminSets) ? state.garminSets.length : 0;
+ const hLen = Array.isArray(state.hevySets) ? state.hevySets.length : 0;
+ const hasGarmin = gLen > 0;
+ const hasHevy = hLen > 0;
  const hasAnyCsv = hasGarmin || hasHevy;
  const hasBothCsv = hasGarmin && hasHevy;
 
@@ -10910,6 +10924,10 @@ function bindEvents() {
  document.getElementById("uploadFeedback").textContent = keepSplit
  ? `Voedingsdoelen berekend (${calc.kcalRest} / ${calc.kcalTrain} kcal) en opgeslagen!`
  : `Voedingsdoelen berekend (${calc.kcalAll} kcal/dag) en opgeslagen!`;
+ if (supaClient && currentAuthUser) {
+ if (cloudPushTimer) { clearTimeout(cloudPushTimer); cloudPushTimer = null; }
+ await pushToCloudNow();
+ }
  renderNutritionTab();
  renderPlannerTab();
  });
@@ -10958,6 +10976,10 @@ function bindEvents() {
  box.style.display = "none";
  syncProfileAndGoalsUI();
  document.getElementById("uploadFeedback").textContent = "Handmatige voedingsdoelen opgeslagen!";
+ if (supaClient && currentAuthUser) {
+ if (cloudPushTimer) { clearTimeout(cloudPushTimer); cloudPushTimer = null; }
+ await pushToCloudNow();
+ }
  renderNutritionTab();
  renderPlannerTab();
  });
