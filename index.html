@@ -10870,7 +10870,7 @@ function bindEvents() {
  renderProfileCalcPreviewBox(calcLive);
  });
 
- document.getElementById("btnRecalcNutriGoals")?.addEventListener("click", () => {
+ document.getElementById("btnRecalcNutriGoals")?.addEventListener("click", async () => {
  const latestScan = getLatestBodyScan();
  const hasScan = Boolean(latestScan && Number(latestScan.weight) > 30);
  const srcSelVal = document.getElementById("cfgUserWeightSourceSel")?.value;
@@ -10948,7 +10948,7 @@ function bindEvents() {
  }
  }
 
- document.getElementById("btnSaveNutriGoals").addEventListener("click", () => {
+ document.getElementById("btnSaveNutriGoals").addEventListener("click", async () => {
  const box = document.getElementById("nutriGoalsFieldsBox");
  if (!box) return;
  if (box.style.display !== "block") {
