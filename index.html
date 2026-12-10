@@ -801,6 +801,37 @@
  body.onboarding-gate-active:not(.auth-gate-active) > :not(#onboardingGateScreen) {
  display: none !important;
  }
+ body.profile-validating-active:not(.auth-gate-active) {
+ overflow: hidden;
+ padding-bottom: 14px;
+ }
+ body.profile-validating-active:not(.auth-gate-active) > :not(#appLoadingGateScreen) {
+ display: none !important;
+ }
+ #appLoadingGateScreen {
+ display: none;
+ min-height: calc(100vh - 28px);
+ align-items: center;
+ justify-content: center;
+ padding: 16px 4px;
+ position: relative;
+ }
+ body.profile-validating-active:not(.auth-gate-active) #appLoadingGateScreen {
+ display: flex;
+ }
+ .leefstyl-loader-ring {
+ width: 48px;
+ height: 48px;
+ border-radius: 50%;
+ border: 3px solid rgba(56, 189, 248, 0.18);
+ border-top-color: var(--accent);
+ border-right-color: var(--accent-hevy);
+ animation: leefstylSpin 0.85s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+ margin: 0 auto 14px auto;
+ }
+ @keyframes leefstylSpin {
+ to { transform: rotate(360deg); }
+ }
  #onboardingGateScreen {
  display: none;
  min-height: calc(100vh - 28px);
@@ -808,7 +839,7 @@
  justify-content: center;
  padding: 16px 4px;
  }
- body.onboarding-gate-active:not(.auth-gate-active) #onboardingGateScreen {
+ body.onboarding-gate-active:not(.auth-gate-active):not(.profile-validating-active) #onboardingGateScreen {
  display: flex;
  }
  .onb-step-dots {
@@ -1498,6 +1529,17 @@
 
  <button type="button" class="btn btn-accent" id="btnGateSubmit" style="margin-top:2px; padding:11px; color:#0f172a;">Inloggen</button>
  <div id="gateFeedback" class="status-msg" style="min-height:18px;"></div>
+ </div>
+ </div>
+
+ <div id="appLoadingGateScreen">
+ <div class="auth-gate-card" style="text-align:center; max-width:340px; padding:30px 22px;">
+ <div class="auth-gate-logo" style="margin-bottom:16px;">
+ <span>Leefstyl</span>
+ </div>
+ <div class="leefstyl-loader-ring" aria-hidden="true"></div>
+ <div style="font-size:0.86rem; font-weight:600; color:var(--text);">Profiel &amp; gegevens controleren...</div>
+ <div style="font-size:0.74rem; color:var(--muted); margin-top:4px;">Even geduld, je dashboard wordt klaargezet</div>
  </div>
  </div>
 
@@ -2559,11 +2601,13 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <!-- TAB 6 (VIA ⚙): DATA, SYNC, DOELEN & INSTELLINGEN -->
  <!-- ========================================================= -->
  <div id="tab-upload" class="panel">
- <div class="card">
- <h2>
- <span>Persoonlijk Profiel &amp; Doel</span>
+ <div class="card" id="persProfielCard">
+ <details id="persProfielDetails">
+ <summary style="cursor:pointer; font-weight:700; font-size:0.94rem; color:var(--text); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+ <span>Persoonlijk Profiel &amp; Doel <span style="font-size:0.74rem; color:var(--muted); font-weight:400;">(klik om in/uit te klappen)</span></span>
  <span class="badge" id="profileCalcMethodBadge">Mifflin-St Jeor</span>
- </h2>
+ </summary>
+ <div style="margin-top:10px;">
  <p style="font-size:0.78rem; color:var(--muted); margin-top:0; line-height:1.45;">
  Op basis van jouw kenmerken, activiteitsniveau en leefstijldoel berekent de app automatisch je dagelijkse calorie- en macrodoelen (rustdag vs. trainingsdag) én verfijnt het de verbrande calorieën.
  </p>
@@ -2641,6 +2685,8 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <button type="button" class="btn btn-accent" id="btnRecalcNutriGoals" style="color:#0f172a; margin-top:8px;">
  Bereken &amp; pas voedingsdoelen toe
  </button>
+ </div>
+ </details>
  </div>
 
  <div class="card">
@@ -2763,7 +2809,7 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <div class="card">
  <h2>
  <span>Ontwikkellijst (Roadmap)</span>
- <span class="badge">3 gepland</span>
+ <span class="badge">4 gepland</span>
  </h2>
  <div style="display:flex; flex-direction:column; gap:8px; font-size:0.78rem;">
  <div class="meal-row" style="margin-bottom:0; align-items:flex-start; flex-direction:column; gap:4px;">
@@ -2791,6 +2837,15 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  </div>
  <span style="color:var(--muted); line-height:1.4;">
  Automatisch of via bestand importeren van het dagelijkse aantal stappen vanuit een activity tracker (zoals Garmin Connect of Apple Health) om het energieverbruik en voedingsadvies nog nauwkeuriger bij te sturen.
+ </span>
+ </div>
+ <div class="meal-row" style="margin-bottom:0; align-items:flex-start; flex-direction:column; gap:4px;">
+ <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+ <strong style="color:var(--accent-hevy);">4. Bewerkt vs. Onbewerkt Eten &amp; Dagelijkse Vezelbalans</strong>
+ <span class="badge">Gepland</span>
+ </div>
+ <span style="color:var(--muted); line-height:1.4;">
+ Inzichtelijk maken hoeveel van de geregistreerde voeding bewerkt of onbewerkt is, gekoppeld aan de dagelijkse vezelinname (gram/dag) met beoordeling of de hoeveelheid vezels in een gezonde of ongezonde/lage zone valt.
  </span>
  </div>
  </div>
@@ -3158,7 +3213,8 @@ let state = {
  calYear: new Date().getFullYear(),
  calMonth: new Date().getMonth(),
  selectedPlannerDate: TODAY_YMD,
- dismissedGoalProposalKey: safeParseJSON("dismissed_goal_proposal_v1", "")
+ dismissedGoalProposalKey: safeParseJSON("dismissed_goal_proposal_v1", ""),
+ isValidatingProfile: false
 };
 
 let nextChartAnimation = true;
@@ -3306,7 +3362,9 @@ function getEffectiveDailyKcalGoal(trainDay) {
 
 function updateAuthUI() {
  document.body.classList.toggle("auth-gate-active", !currentAuthUser);
- const needOnb = Boolean(currentAuthUser) && isUserProfileIncomplete();
+ const isVal = Boolean(currentAuthUser) && Boolean(state.isValidatingProfile);
+ document.body.classList.toggle("profile-validating-active", isVal);
+ const needOnb = Boolean(currentAuthUser) && !isVal && isUserProfileIncomplete();
  document.body.classList.toggle("onboarding-gate-active", needOnb);
  if (needOnb && typeof initOnboardingScreen === "function") {
  initOnboardingScreen();
@@ -3428,6 +3486,14 @@ async function applySyncPayload(d, saveLocally = true) {
  await saveDataset("garmin", state.garminSets);
  await saveDataset("hevy", state.hevySets);
  await saveDataset("bodyMeasurements", state.bodyMeasurements);
+ if (state.bodyMeasurements.length > 0) {
+ const latestBmEntry = [...state.bodyMeasurements].sort((a, b) => a.date.localeCompare(b.date)).pop();
+ if (latestBmEntry && Number(latestBmEntry.weight) > 30 && state.userProfile) {
+ state.userProfile.weightDeferred = false;
+ state.userProfile.weightKg = Number(latestBmEntry.weight);
+ localStorage.setItem("user_bio_profile_v1", JSON.stringify(state.userProfile));
+ }
+ }
  localStorage.setItem("food_logs_v1", JSON.stringify(state.foodLogs));
  localStorage.setItem("planned_workouts_v1", JSON.stringify(state.plannedWorkouts));
  localStorage.setItem("dismissed_shared_ids_v1", JSON.stringify(state.dismissedSharedIds));
@@ -8148,6 +8214,9 @@ function bindEvents() {
  origSwitchTab(tabName);
  };
 
+ document.getElementById("persProfielDetails")?.addEventListener("toggle", e => {
+ if (e.isTrusted) e.target.dataset.userToggled = "1";
+ });
  document.getElementById("btnOpenSettings").addEventListener("click", () => {
  const isAlreadyOpen = document.getElementById("tab-upload")?.classList.contains("active");
  if (isAlreadyOpen) {
@@ -10403,10 +10472,22 @@ function bindEvents() {
  : `<strong style="color:var(--accent);">${calc.kcalAll} kcal</strong> per dag (alle dagen gelijk)`;
  const sumBox = document.getElementById("profileCalcSummaryBox");
  if (sumBox) {
+ const bVal = (document.getElementById("cfgUserBirthDate")?.value || "").trim();
+ const hVal = Number(document.getElementById("cfgUserHeight")?.value || 0);
+ const wVal = Number(document.getElementById("cfgUserWeight")?.value || 0);
+ const scan = getLatestBodyScan();
+ const hasValidW = (scan && Number(scan.weight) > 30) || (wVal >= 35 && wVal <= 250);
+ const allFilled = Boolean(bVal && /^\d{4}-\d{2}-\d{2}$/.test(bVal)) && (hVal >= 120 && hVal <= 230) && hasValidW;
+ if (!allFilled) {
+ sumBox.style.display = "none";
+ sumBox.innerHTML = "";
+ } else {
+ sumBox.style.display = "block";
  sumBox.innerHTML = `
  <div>Basisverbranding (BMR): <strong style="color:var(--text);">${calc.bmr} kcal</strong> · Onderhoud (TDEE): <strong style="color:var(--text);">${calc.tdee} kcal</strong></div>
  <div style="margin-top:3px;">Advies (${escapeHtml(calc.goalLabel)}): ${kcalLine} · <strong>${calc.protein}g</strong> E · <strong>${calc.carbs}g</strong> KH · <strong>${calc.fat}g</strong> V</div>
  `;
+ }
  }
  }
 
@@ -10441,7 +10522,18 @@ function bindEvents() {
  const useScan = hasScan && (p.weightFromScan !== false);
  const effectiveW = useScan
  ? Number(latestScan.weight)
- : (Number(p.weightKg) || (hasScan ? Number(latestScan.weight) : 78));
+ : (Number(p.weightKg) || (hasScan ? Number(latestScan.weight) : ""));
+
+ const profDet = document.getElementById("persProfielDetails");
+ if (profDet && !profDet.dataset.userToggled) {
+ if (isUserProfileIncomplete()) {
+ profDet.setAttribute("open", "");
+ profDet.open = true;
+ } else {
+ profDet.removeAttribute("open");
+ profDet.open = false;
+ }
+ }
 
  const sexEl = document.getElementById("cfgUserSex");
  const birthEl = document.getElementById("cfgUserBirthDate");
@@ -10457,7 +10549,7 @@ function bindEvents() {
 
  if (sexEl) sexEl.value = p.sex || "male";
  if (birthEl) birthEl.value = p.birthDate || "";
- if (heightEl) heightEl.value = p.heightCm || 180;
+ if (heightEl) heightEl.value = p.heightCm || "";
 
  if (weightSrcSel && scanOptEl) {
  if (hasScan) {
@@ -11212,10 +11304,16 @@ function bindEvents() {
  const { data, error } = await supaClient.auth.signInWithPassword({ email, password });
  if (error) throw error;
  currentAuthUser = data.user;
+ state.isValidatingProfile = true;
  try { localStorage.setItem("leefstyl_auth_user_v1", JSON.stringify({ id: data.user.id, email: data.user.email })); } catch (e) {}
- await ensureUserProfile(loginRaw.split("@")[0]);
  updateAuthUI();
+ try {
+ await ensureUserProfile(loginRaw.split("@")[0]);
  await pullFromCloud(false);
+ } finally {
+ state.isValidatingProfile = false;
+ updateAuthUI();
+ }
  fb.textContent = "Ingelogd! Gegevens zijn bijgewerkt.";
  }
  document.getElementById("authPasswordInp").value = "";
@@ -11480,9 +11578,16 @@ function bindEvents() {
  const { data, error } = await supaClient.auth.signInWithPassword({ email, password });
  if (error) throw error;
  currentAuthUser = data.user;
- await ensureUserProfile(loginRaw.split("@")[0]);
+ state.isValidatingProfile = true;
+ try { localStorage.setItem("leefstyl_auth_user_v1", JSON.stringify({ id: data.user.id, email: data.user.email })); } catch (e) {}
  updateAuthUI();
+ try {
+ await ensureUserProfile(loginRaw.split("@")[0]);
  await pullFromCloud(false);
+ } finally {
+ state.isValidatingProfile = false;
+ updateAuthUI();
+ }
  }
  const pwEl = document.getElementById("gatePasswordInp");
  if (pwEl) pwEl.value = "";
@@ -11592,14 +11697,23 @@ function bindEvents() {
  if (session && session.user) {
  const isNewUser = !currentAuthUser || currentAuthUser.id !== session.user.id;
  currentAuthUser = session.user;
- updateAuthUI();
  if (isNewUser || event === "SIGNED_IN" || event === "INITIAL_SESSION") {
+ state.isValidatingProfile = true;
+ updateAuthUI();
+ try {
  await pullFromCloud(false);
+ } finally {
+ state.isValidatingProfile = false;
+ updateAuthUI();
  refreshAll();
+ }
+ } else {
+ updateAuthUI();
  }
  } else if (event === "SIGNED_OUT") {
  currentAuthUser = null;
  currentUserProfile = null;
+ state.isValidatingProfile = false;
  updateAuthUI();
  renderSocialConnectionsUI();
  }
@@ -11616,10 +11730,16 @@ function bindEvents() {
  if (activeSessionUser) {
  currentAuthUser = activeSessionUser;
  hasActiveSession = true;
+ state.isValidatingProfile = true;
  updateAuthUI();
  nextChartAnimation = false;
+ try {
  await pullFromCloud(false);
+ } finally {
+ state.isValidatingProfile = false;
+ updateAuthUI();
  refreshAll();
+ }
  if (savedTab && document.getElementById(`tab-${savedTab}`)) {
  switchTab(savedTab);
  }
