@@ -1489,6 +1489,63 @@
  backdrop-filter: blur(6px);
  -webkit-backdrop-filter: blur(6px);
  }
+ .settings-domain-card {
+ background: var(--card);
+ border: 1px solid var(--card-border);
+ border-radius: 16px;
+ padding: 14px;
+ margin-bottom: 14px;
+ box-shadow: 0 6px 18px rgba(2, 6, 23, 0.25);
+ }
+ .settings-domain-summary {
+ cursor: pointer;
+ font-weight: 800;
+ font-size: 1rem;
+ color: var(--text);
+ list-style: none;
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ gap: 8px;
+ user-select: none;
+ }
+ .settings-domain-summary::-webkit-details-marker {
+ display: none;
+ }
+ .settings-sub-box {
+ background: rgba(15, 23, 42, 0.52);
+ border: 1px solid rgba(51, 65, 85, 0.85);
+ border-radius: 12px;
+ padding: 12px;
+ margin-top: 10px;
+ transition: opacity 0.2s ease, filter 0.2s ease;
+ }
+ .settings-sub-box h3 {
+ font-size: 0.88rem;
+ margin: 0 0 8px 0;
+ color: var(--text);
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ gap: 8px;
+ }
+ .settings-sub-dimmed {
+ opacity: 0.48;
+ filter: grayscale(0.35);
+ }
+ .settings-sub-dimmed:hover {
+ opacity: 0.72;
+ }
+ .status-pill-ok {
+ background: rgba(16, 185, 129, 0.16);
+ color: #10b981;
+ border: 1px solid rgba(16, 185, 129, 0.35);
+ }
+ .status-pill-warn {
+ background: rgba(245, 158, 11, 0.16);
+ color: #f59e0b;
+ border: 1px solid rgba(245, 158, 11, 0.35);
+ }
 
  </style>
 </head>
@@ -2601,15 +2658,27 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <!-- TAB 6 (VIA ⚙): DATA, SYNC, DOELEN & INSTELLINGEN -->
  <!-- ========================================================= -->
  <div id="tab-upload" class="panel">
- <div class="card" id="persProfielCard">
+
+ <!-- ========================================================= -->
+ <!-- DOMEIN 1: PROFIEL & LICHAAM                               -->
+ <!-- ========================================================= -->
+ <div class="settings-domain-card" id="domainProfileBodyCard">
+ <details id="domainProfileBodyDetails" open>
+ <summary class="settings-domain-summary">
+ <span>👤 Profiel &amp; Lichaam</span>
+ <span class="badge status-pill-warn" id="domainProfileStatusBadge">Onvolledig</span>
+ </summary>
+
+ <!-- 1A. Persoonlijk Profiel & Doel -->
+ <div class="settings-sub-box" id="persProfielCard">
  <details id="persProfielDetails">
- <summary style="cursor:pointer; font-weight:700; font-size:0.94rem; color:var(--text); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:8px;">
- <span>Persoonlijk Profiel &amp; Doel <span style="font-size:0.74rem; color:var(--muted); font-weight:400;">(klik om in/uit te klappen)</span></span>
+ <summary style="cursor:pointer; font-weight:700; font-size:0.88rem; color:var(--text); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+ <span>Persoonlijk Profiel &amp; Doel <span style="font-size:0.72rem; color:var(--muted); font-weight:400;">(klik om te bewerken)</span></span>
  <span class="badge" id="profileCalcMethodBadge">Mifflin-St Jeor</span>
  </summary>
  <div style="margin-top:10px;">
- <p style="font-size:0.78rem; color:var(--muted); margin-top:0; line-height:1.45;">
- Op basis van jouw kenmerken, activiteitsniveau en leefstijldoel berekent de app automatisch je dagelijkse calorie- en macrodoelen (rustdag vs. trainingsdag) én verfijnt het de verbrande calorieën.
+ <p style="font-size:0.76rem; color:var(--muted); margin-top:0; line-height:1.45;">
+ Pas hieronder je huidige profielwaarden aan. Wijzigingen worden direct zichtbaar in de berekening en kunnen met de knop onderaan op je voedingsdoelen worden toegepast.
  </p>
  <div class="manual-grid" style="margin-top:6px;">
  <div>
@@ -2683,17 +2752,18 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <div id="profileCalcSummaryBox" style="background:#0f172a; border:1px solid var(--card-border); border-radius:10px; padding:9px 11px; margin-top:8px; font-size:0.76rem; color:var(--muted); line-height:1.45;"></div>
 
  <button type="button" class="btn btn-accent" id="btnRecalcNutriGoals" style="color:#0f172a; margin-top:8px;">
- Bereken &amp; pas voedingsdoelen toe
+ Profiel opslaan &amp; voedingsdoelen toepassen
  </button>
  </div>
  </details>
  </div>
 
- <div class="card">
- <h2>
+ <!-- 1B. Voedingsdoelen -->
+ <div class="settings-sub-box">
+ <h3>
  <span>Voedingsdoelen</span>
  <span class="badge" id="nutriGoalsModeBadge">Berekend</span>
- </h2>
+ </h3>
  <div style="margin-bottom:8px;">
  <span class="field-lbl" style="margin-bottom:4px;">Dagverdeling calorieën:</span>
  <div class="m3-segmented-group" id="cfgSplitModeSegGroup" role="group" aria-label="Dagverdeling calorieën">
@@ -2701,7 +2771,7 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <button type="button" class="m3-seg-btn" data-splitmode="uniform">Eén doel alle dagen</button>
  </div>
  </div>
- <p style="font-size:0.78rem; color:var(--muted); margin-top:0;">
+ <p style="font-size:0.76rem; color:var(--muted); margin-top:0;">
  Huidige dagelijkse macro-doelen: <strong id="nutriGoalsPreviewText" style="color:var(--text);">-</strong>. Je kunt ze hieronder ook handmatig verfijnen.
  </p>
  <div id="nutriGoalsFieldsBox" style="display:none; margin-top:8px;">
@@ -2722,10 +2792,14 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <button type="button" class="btn btn-hevy" id="btnSaveNutriGoals">Voedingsdoelen handmatig aanpassen</button>
  </div>
 
- <div class="card">
- <h2>Lichaamsmetingen Excel Importeren</h2>
- <div class="file-box">
- <div id="bodyFileStatus" style="font-size:0.84rem; margin-bottom:8px;">Nog geen lichaamsmetingen geladen</div>
+ <!-- 1C. Lichaamsmetingen Excel Importeren (standaard zichtbaar) -->
+ <div class="settings-sub-box">
+ <h3>
+ <span>Lichaamsmetingen Importeren</span>
+ <span class="badge" id="bodyImportCountBadge">0 metingen</span>
+ </h3>
+ <div class="file-box" style="margin-bottom:0;">
+ <div id="bodyFileStatus" style="font-size:0.82rem; margin-bottom:8px;">Nog geen lichaamsmetingen geladen</div>
  <label class="btn btn-body">
  Kies Excel bestand (.xlsx)
  <input type="file" id="inputBodyXlsx" accept=".xlsx,.xls" />
@@ -2735,28 +2809,45 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  </button>
  </div>
  </div>
+ </details>
+ </div>
 
- <div class="card">
- <h2>Garmin &amp; Hevy CSV Upload</h2>
+ <!-- ========================================================= -->
+ <!-- DOMEIN 2: TRAINING                                        -->
+ <!-- ========================================================= -->
+ <div class="settings-domain-card" id="domainTrainingCard">
+ <details id="domainTrainingDetails" open>
+ <summary class="settings-domain-summary">
+ <span>🏋️ Training</span>
+ <span class="badge" id="domainTrainingStatusBadge">Geen CSV</span>
+ </summary>
+
+ <!-- 2A. Garmin & Hevy CSV Upload (altijd zichtbaar en direct beschikbaar) -->
+ <div class="settings-sub-box">
+ <h3>
+ <span>Garmin &amp; Hevy CSV Upload</span>
+ <span class="badge" id="csvSourcesBadge">0 bronnen</span>
+ </h3>
  <div class="file-box">
  <div id="garminStatus" style="font-size:0.82rem; margin-bottom:6px;">Nog geen Garmin-data</div>
  <label class="btn btn-garmin">Kies Garmin CSV<input type="file" id="inputGarminFile" accept=".csv,text/csv" /></label>
  </div>
- <div class="file-box">
+ <div class="file-box" style="margin-bottom:0;">
  <div id="hevyStatus" style="font-size:0.82rem; margin-bottom:6px;">Nog geen Hevy-data</div>
  <label class="btn btn-hevy">Update met nieuwe Hevy CSV<input type="file" id="inputHevyFile" accept=".csv,text/csv" /></label>
  </div>
  <div id="uploadFeedback" class="status-msg"></div>
  </div>
 
- <div class="card">
- <h2>
+ <!-- 2B. Favoriete oefeningen (gedimd wanneer nog geen CSV is geladen, niet verborgen) -->
+ <div class="settings-sub-box settings-sub-dimmed" id="favExercisesSubBox">
+ <h3>
  <span>Favoriete oefeningen</span>
- <label class="toggle-label" style="color:var(--text);">
+ <label class="toggle-label" style="color:var(--text); font-weight:500;">
  <input type="checkbox" id="globalTrendToggle" />
  Trendlijn alle
  </label>
- </h2>
+ </h3>
  <div class="search-input-wrap" style="margin-bottom:9px;">
  <input type="text" id="prefSearch" placeholder="Zoek oefening..." />
  <button type="button" class="search-clear-btn" id="btnClearPrefSearch" title="Zoekveld wissen">✕</button>
@@ -2764,10 +2855,12 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <div id="prefsListContainer" class="pref-list"></div>
  </div>
 
- <div class="card">
+ <!-- 2C. Slimme correcties (Baseline & Katrolcorrectie, gedimd bij ontbrekende CSV, niet verborgen) -->
+ <div class="settings-sub-box settings-sub-dimmed" id="smartCorrectionsSubBox">
  <details>
- <summary style="cursor:pointer; font-weight:700; font-size:0.94rem; color:var(--text); list-style:none;">
- Baseline &amp; Katrolcorrectie <span style="font-size:0.74rem; color:var(--muted); font-weight:400;">(klik om in/uit te klappen)</span>
+ <summary style="cursor:pointer; font-weight:700; font-size:0.88rem; color:var(--text); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+ <span>Slimme correcties (Baseline &amp; Katrol) <span style="font-size:0.72rem; color:var(--muted); font-weight:400;">(klik om in/uit te klappen)</span></span>
+ <span class="badge" id="smartCorrectionsBadge">0 regels</span>
  </summary>
  <div style="margin-top:10px;">
  <div class="setting-box">
@@ -2793,10 +2886,12 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  </details>
  </div>
 
- <div class="card">
+ <!-- 2D. Garmin -> Hevy Namen Koppelen (alleen tonen wanneer BEIDE soorten CSV's zijn ingeladen) -->
+ <div class="settings-sub-box" id="garminHevyMappingSubBox" style="display:none;">
  <details>
- <summary style="cursor:pointer; font-weight:700; font-size:0.94rem; color:var(--text); list-style:none;">
- Garmin &rarr; Hevy Namen Koppelen <span style="font-size:0.74rem; color:var(--muted); font-weight:400;">(klik om in/uit te klappen)</span>
+ <summary style="cursor:pointer; font-weight:700; font-size:0.88rem; color:var(--text); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+ <span>Garmin &rarr; Hevy Namen Koppelen <span style="font-size:0.72rem; color:var(--muted); font-weight:400;">(klik om in/uit te klappen)</span></span>
+ <span class="badge" id="mappingCountBadge">0 gekoppeld</span>
  </summary>
  <div style="margin-top:10px;">
  <datalist id="hevyNamesList"></datalist>
@@ -2805,7 +2900,12 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  </div>
  </details>
  </div>
+ </details>
+ </div>
 
+ <!-- ========================================================= -->
+ <!-- APP & BEHEER                                              -->
+ <!-- ========================================================= -->
  <div class="card">
  <h2>
  <span>Ontwikkellijst (Roadmap)</span>
@@ -8183,6 +8283,7 @@ function switchTab(tabName) {
  renderPrefsList();
  renderPulleyGroupsUI();
  renderMappingUI();
+ if (typeof updateSettingsDomainStates === "function") updateSettingsDomainStates();
  } catch (e) { console.error(e); }
  } else if (tabName === "profile") {
  try {
@@ -10515,6 +10616,76 @@ function bindEvents() {
  }
  }
 
+ function updateSettingsDomainStates() {
+ const hasGarmin = Array.isArray(state.garminSets) && state.garminSets.length > 0;
+ const hasHevy = Array.isArray(state.hevySets) && state.hevySets.length > 0;
+ const hasAnyCsv = hasGarmin || hasHevy;
+ const hasBothCsv = hasGarmin && hasHevy;
+
+ // Dimmed (not hidden) for Favoriete oefeningen & Slimme correcties when no CSV is loaded
+ const favBox = document.getElementById("favExercisesSubBox");
+ const corrBox = document.getElementById("smartCorrectionsSubBox");
+ if (favBox) favBox.classList.toggle("settings-sub-dimmed", !hasAnyCsv);
+ if (corrBox) corrBox.classList.toggle("settings-sub-dimmed", !hasAnyCsv);
+
+ // Garmin -> Hevy Namen Koppelen ONLY visible when BOTH Garmin and Hevy CSVs are loaded
+ const mapBox = document.getElementById("garminHevyMappingSubBox");
+ if (mapBox) {
+ mapBox.style.display = hasBothCsv ? "block" : "none";
+ }
+ const mapBadge = document.getElementById("mappingCountBadge");
+ if (mapBadge && hasBothCsv) {
+ const mappedCnt = Object.values(state.mappings || {}).filter(v => String(v || "").trim().length > 0).length;
+ mapBadge.textContent = `${mappedCnt} gekoppeld`;
+ }
+
+ const corrBadge = document.getElementById("smartCorrectionsBadge");
+ if (corrBadge) {
+ const grpCnt = Array.isArray(state.pulleyGroups) ? state.pulleyGroups.length : 0;
+ const ptCnt = state.pointOverrides ? Object.keys(state.pointOverrides).length : 0;
+ const totRules = grpCnt + ptCnt;
+ corrBadge.textContent = totRules === 1 ? "1 regel" : `${totRules} regels`;
+ }
+
+ const csvBadge = document.getElementById("csvSourcesBadge");
+ if (csvBadge) {
+ const srcCnt = (hasGarmin ? 1 : 0) + (hasHevy ? 1 : 0);
+ csvBadge.textContent = srcCnt === 2 ? "Garmin + Hevy" : (hasGarmin ? "Alleen Garmin" : (hasHevy ? "Alleen Hevy" : "Geen CSV"));
+ }
+
+ const trDomainBadge = document.getElementById("domainTrainingStatusBadge");
+ if (trDomainBadge) {
+ const totalSets = (state.garminSets?.length || 0) + (state.hevySets?.length || 0);
+ const favCnt = Array.isArray(state.favorites) ? state.favorites.length : 0;
+ if (hasAnyCsv) {
+ trDomainBadge.textContent = `${totalSets} sets · ${favCnt} fav`;
+ trDomainBadge.className = "badge status-pill-ok";
+ } else {
+ trDomainBadge.textContent = "Geen CSV";
+ trDomainBadge.className = "badge status-pill-warn";
+ }
+ }
+
+ const bmCnt = Array.isArray(state.bodyMeasurements) ? state.bodyMeasurements.length : 0;
+ const bmBadge = document.getElementById("bodyImportCountBadge");
+ if (bmBadge) {
+ bmBadge.textContent = bmCnt === 1 ? "1 meting" : `${bmCnt} metingen`;
+ }
+
+ const profDomainBadge = document.getElementById("domainProfileStatusBadge");
+ if (profDomainBadge) {
+ const incomplete = isUserProfileIncomplete();
+ const wNow = getLatestWeightKg();
+ if (!incomplete) {
+ profDomainBadge.textContent = `✓ Compleet${wNow ? " · " + wNow + " kg" : ""}`;
+ profDomainBadge.className = "badge status-pill-ok";
+ } else {
+ profDomainBadge.textContent = "Onvolledig";
+ profDomainBadge.className = "badge status-pill-warn";
+ }
+ }
+ }
+
  function syncProfileAndGoalsUI() {
  const p = state.userProfile || {};
  const latestScan = getLatestBodyScan();
@@ -10563,18 +10734,19 @@ function bindEvents() {
 
  if (weightEl) {
  weightEl.value = effectiveW;
- weightEl.readOnly = Boolean(useScan);
- weightEl.style.opacity = useScan ? "0.78" : "1";
+ weightEl.readOnly = false;
+ weightEl.style.opacity = "1";
  }
  if (weightHintEl) {
  weightHintEl.textContent = hasScan
- ? (useScan ? `· Ingelezen van lichaamsmeting (${formatShortNL(latestScan.date)})` : "· Handmatig")
+ ? (useScan ? `· Meting (${formatShortNL(latestScan.date)})` : "· Handmatig")
  : "";
  }
  if (workEl) workEl.value = p.workType || "desk";
  if (stepsEl) stepsEl.value = String(p.dailyStepsGoal ?? 6500);
  if (sportEl) sportEl.value = String(p.weeklySportGoal ?? 3);
  if (goalEl) goalEl.value = p.goalType || "lean_bulk";
+ updateSettingsDomainStates();
 
  const calc = calculatePersonalizedNutritionGoals({
  sex: sexEl ? sexEl.value : (p.sex || "male"),
@@ -10622,6 +10794,15 @@ function bindEvents() {
 
  ["cfgUserSex", "cfgUserBirthDate", "cfgUserHeight", "cfgUserWeight", "cfgUserWorkType", "cfgUserDailySteps", "cfgUserWeeklySport", "cfgUserGoalType"].forEach(id => {
  document.getElementById(id)?.addEventListener("input", () => {
+ if (id === "cfgUserWeight") {
+ const srcSel = document.getElementById("cfgUserWeightSourceSel");
+ const hintEl = document.getElementById("cfgWeightSourceHint");
+ if (srcSel && srcSel.style.display !== "none" && srcSel.value === "scan") {
+ srcSel.value = "manual";
+ if (state.userProfile) state.userProfile.weightFromScan = false;
+ if (hintEl) hintEl.textContent = "· Handmatig";
+ }
+ }
  const calc = calculatePersonalizedNutritionGoals({
  sex: document.getElementById("cfgUserSex")?.value || "male",
  birthDate: document.getElementById("cfgUserBirthDate")?.value || "",
@@ -10647,8 +10828,8 @@ function bindEvents() {
  if (isScanMode && latestScan && Number(latestScan.weight) > 30) {
  if (weightInp) {
  weightInp.value = Number(latestScan.weight);
- weightInp.readOnly = true;
- weightInp.style.opacity = "0.78";
+ weightInp.readOnly = false;
+ weightInp.style.opacity = "1";
  }
  } else if (weightInp) {
  weightInp.readOnly = false;
