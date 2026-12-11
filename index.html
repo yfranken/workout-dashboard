@@ -11900,9 +11900,7 @@ function bindEvents() {
  if (session && session.user) {
  const isNewUser = !currentAuthUser || currentAuthUser.id !== session.user.id;
  currentAuthUser = session.user;
- if (isNewUser || event === "SIGNED_IN" || event === "INITIAL_SESSION") {
- state.isValidatingProfile = true;
- updateAuthUI();
+ if (isNewUser || event === "SIGNED_IN") {
  try {
  await pullFromCloud(false);
  } finally {
@@ -11910,7 +11908,12 @@ function bindEvents() {
  updateAuthUI();
  refreshAll();
  }
+ } else if (event === "INITIAL_SESSION") {
+ state.isValidatingProfile = false;
+ updateAuthUI();
+ pullFromCloud(false).catch(() => {});
  } else {
+ state.isValidatingProfile = false;
  updateAuthUI();
  }
  } else if (event === "SIGNED_OUT") {
@@ -11933,20 +11936,9 @@ function bindEvents() {
  if (activeSessionUser) {
  currentAuthUser = activeSessionUser;
  hasActiveSession = true;
- state.isValidatingProfile = true;
- updateAuthUI();
- nextChartAnimation = false;
- try {
- await pullFromCloud(false);
- } finally {
  state.isValidatingProfile = false;
  updateAuthUI();
- refreshAll();
- }
- if (savedTab && document.getElementById(`tab-${savedTab}`)) {
- switchTab(savedTab);
- }
- nextChartAnimation = true;
+ pullFromCloud(false).catch(() => {});
  }
  }
 })();
