@@ -2614,7 +2614,12 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  </div>
 
  <div class="card">
- <h2>+ Nieuwe Lichaamsmeting Invoeren</h2>
+ <details id="newBodyMeasurementDetails">
+ <summary style="cursor:pointer; font-weight:700; font-size:0.94rem; color:var(--text); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+ <span>+ Nieuwe Lichaamsmeting Invoeren <span style="font-size:0.74rem; color:var(--muted); font-weight:400;">(klik om in/uit te klappen)</span></span>
+ <span class="badge">▼</span>
+ </summary>
+ <div style="margin-top:10px;">
  <div class="manual-grid">
  <div><span class="field-lbl">Datum:</span><input type="date" id="bmDate" /></div>
  <div>
@@ -2636,9 +2641,39 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <div><span class="field-lbl">Lichaamswater (L):</span><input type="number" step="0.1" id="bmWater" placeholder="44.5" /></div>
  <div><span class="field-lbl">BMI:</span><input type="number" step="0.1" id="bmBmi" placeholder="22.6" /></div>
  </div>
+
+ <details style="margin-top:6px; margin-bottom:8px; background:#0f172a; border:1px solid var(--card-border); border-radius:10px; padding:9px 10px;">
+ <summary style="cursor:pointer; font-weight:700; font-size:0.8rem; color:var(--accent);">Segmentale waarden (Armen, Benen &amp; Core)</summary>
+ <div style="margin-top:8px;">
+ <div class="field-lbl" style="font-weight:700; color:var(--accent-hevy); margin-bottom:4px;">Spiermassa per segment (kg)</div>
+ <div class="manual-grid-3">
+ <div><span class="field-lbl">Linkerarm spier (kg):</span><input type="number" step="0.01" id="bmLArmS" placeholder="3.80" /></div>
+ <div><span class="field-lbl">Rechterarm spier (kg):</span><input type="number" step="0.01" id="bmRArmS" placeholder="3.85" /></div>
+ <div><span class="field-lbl">Core / Buik spier (kg):</span><input type="number" step="0.01" id="bmBuikS" placeholder="26.50" /></div>
+ </div>
+ <div class="manual-grid" style="margin-top:2px;">
+ <div><span class="field-lbl">Linkerbeen spier (kg):</span><input type="number" step="0.01" id="bmLBeenS" placeholder="10.20" /></div>
+ <div><span class="field-lbl">Rechterbeen spier (kg):</span><input type="number" step="0.01" id="bmRBeenS" placeholder="10.25" /></div>
+ </div>
+
+ <div class="field-lbl" style="font-weight:700; color:var(--accent-body); margin-top:8px; margin-bottom:4px;">Vetmassa per segment (kg)</div>
+ <div class="manual-grid-3">
+ <div><span class="field-lbl">Linkerarm vet (kg):</span><input type="number" step="0.01" id="bmLArmV" placeholder="0.80" /></div>
+ <div><span class="field-lbl">Rechterarm vet (kg):</span><input type="number" step="0.01" id="bmRArmV" placeholder="0.80" /></div>
+ <div><span class="field-lbl">Core / Buik vet (kg):</span><input type="number" step="0.01" id="bmBuikV" placeholder="6.40" /></div>
+ </div>
+ <div class="manual-grid" style="margin-top:2px;">
+ <div><span class="field-lbl">Linkerbeen vet (kg):</span><input type="number" step="0.01" id="bmLBeenV" placeholder="2.30" /></div>
+ <div><span class="field-lbl">Rechterbeen vet (kg):</span><input type="number" step="0.01" id="bmRBeenV" placeholder="2.30" /></div>
+ </div>
+ </div>
+ </details>
+
  <button type="button" class="btn btn-body" id="btnAddBodyMeasurement">Meting opslaan</button>
  <div id="bmSaveFeedback" class="status-msg"></div>
  <div id="bmGoalProposalHost"></div>
+ </div>
+ </details>
  </div>
 
  <div class="card">
@@ -11299,14 +11334,30 @@ function bindEvents() {
  const smm = parseFloat(document.getElementById("bmSmm").value) || null;
  const fatMass = parseFloat(document.getElementById("bmFat").value) || null;
  if (!date || isNaN(weight) || weight <= 0) return;
+ const pNum = id => {
+ const el = document.getElementById(id);
+ if (!el || el.value === "") return null;
+ const v = parseFloat(el.value);
+ return isNaN(v) ? null : v;
+ };
  state.bodyMeasurements = state.bodyMeasurements.filter(m => m.date !== date);
  state.bodyMeasurements.push({
  date, scanner: document.getElementById("bmScanner").value, weight: Number(weight.toFixed(2)),
  smm, smmPct: smm ? Number(((smm / weight) * 100).toFixed(1)) : null,
  fatMass, fatPct: fatMass ? Number(((fatMass / weight) * 100).toFixed(1)) : null,
- waist: parseFloat(document.getElementById("bmWaist").value) || null,
- bmi: parseFloat(document.getElementById("bmBmi").value) || null,
- water: parseFloat(document.getElementById("bmWater").value) || null
+ waist: pNum("bmWaist"),
+ bmi: pNum("bmBmi"),
+ water: pNum("bmWater"),
+ lArmS: pNum("bmLArmS"),
+ rArmS: pNum("bmRArmS"),
+ lBeenS: pNum("bmLBeenS"),
+ rBeenS: pNum("bmRBeenS"),
+ buikS: pNum("bmBuikS"),
+ lArmV: pNum("bmLArmV"),
+ rArmV: pNum("bmRArmV"),
+ lBeenV: pNum("bmLBeenV"),
+ rBeenV: pNum("bmRBeenV"),
+ buikV: pNum("bmBuikV")
  });
  state.bodyMeasurements.sort((a, b) => a.date.localeCompare(b.date));
  await saveDataset("bodyMeasurements", state.bodyMeasurements);
