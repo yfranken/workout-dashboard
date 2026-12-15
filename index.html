@@ -1147,6 +1147,99 @@
  .m3-fav-anim-body {
  animation: m3FavSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
  }
+ .v2-week-days-grid {
+ display: grid;
+ grid-template-columns: repeat(7, 1fr);
+ gap: 5px;
+ margin-top: 2px;
+ }
+ .v2-day-chip {
+ border-radius: 10px;
+ padding: 6px 2px;
+ text-align: center;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ min-height: 46px;
+ border: 1px solid var(--card-border);
+ background: rgba(15, 23, 42, 0.72);
+ transition: transform 0.12s ease, border-color 0.15s ease;
+ }
+ .v2-day-chip.is-empty {
+ border: 1.5px dashed rgba(148, 163, 184, 0.35);
+ background: rgba(15, 23, 42, 0.32);
+ color: var(--muted);
+ }
+ .v2-day-chip.is-today {
+ box-shadow: 0 0 0 1.5px var(--accent);
+ }
+ .v2-day-chip.tone-good {
+ background: rgba(16, 185, 129, 0.16);
+ border-color: rgba(16, 185, 129, 0.45);
+ color: #10b981;
+ }
+ .v2-day-chip.tone-warn {
+ background: rgba(245, 158, 11, 0.16);
+ border-color: rgba(245, 158, 11, 0.45);
+ color: #f59e0b;
+ }
+ .v2-day-chip.tone-bad {
+ background: rgba(239, 68, 68, 0.16);
+ border-color: rgba(239, 68, 68, 0.45);
+ color: #ef4444;
+ }
+ .v2-day-chip.tone-neutral {
+ background: rgba(56, 189, 248, 0.12);
+ border-color: rgba(56, 189, 248, 0.35);
+ color: var(--text);
+ }
+ .v2-day-chip.tone-free {
+ background: rgba(148, 163, 184, 0.12);
+ border-color: rgba(148, 163, 184, 0.3);
+ color: var(--muted);
+ }
+ .v2-day-lbl {
+ font-size: 0.64rem;
+ font-weight: 700;
+ letter-spacing: 0.3px;
+ opacity: 0.85;
+ }
+ .v2-day-val {
+ font-size: 0.76rem;
+ font-weight: 800;
+ margin-top: 2px;
+ line-height: 1.1;
+ }
+ .v2-wo-bar-track {
+ display: flex;
+ width: 100%;
+ height: 12px;
+ border-radius: 999px;
+ overflow: hidden;
+ background: rgba(15, 23, 42, 0.55);
+ border: 1px dashed rgba(148, 163, 184, 0.4);
+ margin-top: 2px;
+ }
+ .v2-wo-seg-done {
+ height: 100%;
+ background: #10b981;
+ transition: width 0.3s ease;
+ }
+ .v2-wo-seg-plan {
+ height: 100%;
+ background: #38bdf8;
+ transition: width 0.3s ease;
+ }
+ .v2-advice-callout {
+ background: rgba(245, 158, 11, 0.1);
+ border: 1px solid rgba(245, 158, 11, 0.38);
+ border-radius: 11px;
+ padding: 9px 11px;
+ font-size: 0.76rem;
+ color: var(--text);
+ line-height: 1.45;
+ }
  .m3-action-tile {
  background: linear-gradient(160deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
  border: 1px solid var(--card-border);
@@ -1762,11 +1855,16 @@
  <div id="tab-overview" class="panel active">
  <div class="m3-segmented-group" id="ovModeSegGroup" role="group" aria-label="Totaal weergave" style="margin-bottom:12px;">
  <button type="button" class="m3-seg-btn active" data-ovmode="dashboard">Dashboard</button>
+ <button type="button" class="m3-seg-btn" data-ovmode="dashboard_v2">Dashboard V2</button>
  <button type="button" class="m3-seg-btn" data-ovmode="charts">Grafieken</button>
  </div>
 
  <div id="ovMinimalView">
  <div class="m3-min-grid" id="ovMinimalTiles"></div>
+ </div>
+
+ <div id="ovDashboardV2View" style="display:none;">
+ <div class="m3-min-grid" id="ovDashboardV2Tiles"></div>
  </div>
 
  <div id="ovExtendedView" style="display:none;">
@@ -2944,7 +3042,7 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  <div class="card">
  <h2>
  <span>Ontwikkellijst (Roadmap)</span>
- <span class="badge">4 gepland</span>
+ <span class="badge">5 gepland</span>
  </h2>
  <div style="display:flex; flex-direction:column; gap:8px; font-size:0.78rem;">
  <div class="meal-row" style="margin-bottom:0; align-items:flex-start; flex-direction:column; gap:4px;">
@@ -2981,6 +3079,15 @@ Dinsdag: Zalm met zoete aardappel en sperziebonen (710 kcal, 44g eiwit, 55g kh, 
  </div>
  <span style="color:var(--muted); line-height:1.4;">
  Inzichtelijk maken hoeveel van de geregistreerde voeding bewerkt of onbewerkt is, gekoppeld aan de dagelijkse vezelinname (gram/dag) met beoordeling of de hoeveelheid vezels in een gezonde of ongezonde/lage zone valt.
+ </span>
+ </div>
+ <div class="meal-row" style="margin-bottom:0; align-items:flex-start; flex-direction:column; gap:4px;">
+ <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+ <strong style="color:var(--accent);">5. Visuele calorie-compensatiebalk in Voeding (doel Onderhoud)</strong>
+ <span class="badge">Gepland</span>
+ </div>
+ <span style="color:var(--muted); line-height:1.4;">
+ Bij het doel <em>Onderhoud</em> na een calorie-overschot eerder in de week het bijgestuurde dagdoel als extra richtwaarde tonen in Voeding en het laatste deel van de caloriebalk visueel markeren (blauw met stipjes), zonder het originele dagdoel te wijzigen.
  </span>
  </div>
  </div>
@@ -3265,6 +3372,7 @@ let state = {
  inspectedPoint: null,
  ovRange: safeParseJSON("pref_ov_range_v1", "12m"),
  ovExtendedView: safeParseJSON("pref_ov_extended_v1", false),
+ ovViewMode: safeParseJSON("pref_ov_view_mode_v1", null),
  ovGranularity: safeParseJSON("pref_ov_gran_v1", "month"),
  ovOffset: 0,
  ovStepCount: 1,
@@ -6697,42 +6805,439 @@ function renderSegmentedProgressBarHtml(count, activeIdx) {
  return `<div class="m3-seg-progress-track">${segs}</div>`;
 }
 
+function getEffectiveOvViewMode() {
+ if (state.ovViewMode === "dashboard" || state.ovViewMode === "dashboard_v2" || state.ovViewMode === "charts") {
+ return state.ovViewMode;
+ }
+ return state.ovExtendedView ? "charts" : "dashboard";
+}
+
 function startOverviewFavAutoCycle() {
  if (ovFavAutoTimer) {
  clearInterval(ovFavAutoTimer);
  ovFavAutoTimer = null;
  }
- if (state.ovExtendedView || !hasStrengthCsvData() || !(state.favorites && state.favorites.length > 0)) return;
+ const curMode = getEffectiveOvViewMode();
+ if (curMode === "charts" || !hasStrengthCsvData() || !(state.favorites && state.favorites.length > 0)) return;
  ovFavAutoTimer = setInterval(() => {
- if (state.ovExtendedView) return;
+ const m = getEffectiveOvViewMode();
+ if (m === "charts") return;
  if (Date.now() < ovFavManualPausedUntil) return;
  const items = getFavoriteExerciseProgressItems();
  if (items.length <= 1) return;
  ovFavAnimDir = 1;
  state.ovFavTileIdx = ((state.ovFavTileIdx || 0) + 1) % items.length;
- renderMinimalOverview();
+ if (m === "dashboard_v2") renderDashboardV2();
+ else renderMinimalOverview();
  }, 4000);
+}
+
+function buildFavoriteProgressTileHtml(favItems, tileDomId = "ovFavExerciseTile") {
+ if (!favItems || favItems.length === 0) return "";
+ const idx = ((state.ovFavTileIdx || 0) % favItems.length + favItems.length) % favItems.length;
+ const curFav = favItems[idx];
+ const enterX = ovFavAnimDir < 0 ? "-16px" : "16px";
+ return `
+ <div class="m3-action-tile m3-cycle-tile" id="${escapeHtml(tileDomId)}" data-jump-tab="charts" title="Swipe om favoriete oefening te wisselen">
+ <div class="m3-fav-anim-body" style="--fav-enter-x:${enterX};">
+ <div class="m3-tile-head" style="margin-bottom:8px;">
+ <span class="m3-tile-cat">⭐ ${escapeHtml(curFav.name)}</span>
+ <span class="m3-tile-cta">Training &rarr;</span>
+ </div>
+ <div class="m3-fav-body">
+ <div style="min-width:0;">
+ <div class="m3-tile-main" style="font-size:1.05rem;">${escapeHtml(curFav.main)}</div>
+ <div style="font-size:0.74rem; color:var(--muted); margin-top:4px;">${escapeHtml(curFav.sub)}</div>
+ </div>
+ <div class="m3-fav-growth">${escapeHtml(curFav.growthText)}</div>
+ </div>
+ </div>
+ ${renderSegmentedProgressBarHtml(favItems.length, idx)}
+ </div>
+ `;
+}
+
+function bindFavoriteTileSwipe(tileDomId, favCount, rerenderFn) {
+ if (favCount <= 1) return;
+ const favEl = document.getElementById(tileDomId);
+ if (!favEl || favEl.dataset.swipeBound) return;
+ favEl.dataset.swipeBound = "1";
+ let sx = 0, sy = 0, swiped = false;
+ favEl.addEventListener("touchstart", e => {
+ if (!e.touches || !e.touches.length) return;
+ sx = e.touches[0].clientX;
+ sy = e.touches[0].clientY;
+ swiped = false;
+ }, { passive: true });
+ favEl.addEventListener("touchmove", e => {
+ if (!e.touches || !e.touches.length) return;
+ const dx = e.touches[0].clientX - sx;
+ const dy = e.touches[0].clientY - sy;
+ if (Math.abs(dx) > 20 && Math.abs(dx) > Math.abs(dy)) swiped = true;
+ }, { passive: true });
+ favEl.addEventListener("touchend", e => {
+ if (!swiped) return;
+ e.stopPropagation();
+ const exX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : sx;
+ const dir = (exX - sx) < 0 ? 1 : -1;
+ ovFavAnimDir = dir;
+ ovFavManualPausedUntil = Date.now() + 6000;
+ state.ovFavTileIdx = ((state.ovFavTileIdx || 0) + dir + favCount) % favCount;
+ rerenderFn();
+ setTimeout(() => { swiped = false; }, 140);
+ });
+ favEl.addEventListener("click", e => {
+ if (swiped) { e.stopPropagation(); return; }
+ });
+}
+
+function renderDashboardV2() {
+ const wrap = document.getElementById("ovDashboardV2Tiles");
+ if (!wrap) return;
+
+ const todayYmd = TODAY_YMD;
+ const monDt = getMondayOfDate(todayYmd);
+ const dayCodes = ["MA", "DI", "WO", "DO", "VR", "ZA", "ZO"];
+ const dayShortNames = ["ma", "di", "wo", "do", "vr", "za", "zo"];
+
+ // 1. Weekkoers Voeding (7 mini-tegeltjes ma t/m zo) + macro-patroon over voorbije/afgeronde dagen
+ let dayTilesHtml = "";
+ const evalDays = []; // Dagen vóór vandaag met geldige logging (of vandaag indien expliciet afgerond)
+ let loggedCountWeek = 0;
+
+ for (let i = 0; i < 7; i++) {
+ const d = new Date(monDt);
+ d.setDate(monDt.getDate() + i);
+ const dStr = formatYMD(d);
+ const isToday = dStr === todayYmd;
+ const isPast = dStr < todayYmd;
+ const tDay = isTrainingDay(dStr);
+ const goalKcal = getEffectiveDailyKcalGoal(tDay);
+ const fTot = computeDayNutrition(dStr);
+ const hasLog = Boolean(fTot.touched || fTot.completed || fTot.kcal > 0);
+
+ let tileCls = "is-empty";
+ let valHtml = "";
+ if (fTot.isFreeDay) {
+ tileCls = "tone-free";
+ valHtml = `<span class="v2-day-lbl">${dayCodes[i]}</span><span class="v2-day-val">🌴</span>`;
+ } else if (hasLog) {
+ loggedCountWeek += 1;
+ if (isToday && !fTot.completed) {
+ // Lopende dag (nog niet afgerond): neutraal tonen zonder waarschuwingskleur
+ tileCls = "tone-neutral";
+ } else {
+ const ratio = goalKcal > 0 ? (fTot.kcal / goalKcal) : 1;
+ if (ratio >= 0.90 && ratio <= 1.05) tileCls = "tone-good";
+ else if ((ratio >= 0.80 && ratio < 0.90) || (ratio > 1.05 && ratio <= 1.15)) tileCls = "tone-warn";
+ else tileCls = "tone-bad";
+ }
+ valHtml = `<span class="v2-day-lbl">${dayCodes[i]}</span><span class="v2-day-val">${fTot.kcal}</span>`;
+ } else {
+ tileCls = "is-empty";
+ valHtml = `<span class="v2-day-lbl" style="font-size:0.74rem; opacity:0.9;">${dayCodes[i]}</span>`;
+ }
+
+ if (!fTot.isFreeDay && hasLog && (isPast || (isToday && fTot.completed))) {
+ evalDays.push({
+ idx: i,
+ dayName: dayShortNames[i],
+ ymd: dStr,
+ kcal: fTot.kcal,
+ p: fTot.p,
+ c: fTot.c,
+ f: fTot.f,
+ goalKcal
+ });
+ }
+
+ dayTilesHtml += `
+ <div class="v2-day-chip ${tileCls} ${isToday ? "is-today" : ""}" data-jump-nutri-date="${dStr}" title="Open ${dayCodes[i]} in Voeding">
+ ${valHtml}
+ </div>
+ `;
+ }
+
+ // Patroon-signalering over voorbije/afgeronde dagen (max 1 melding: laag eiwit > hoog vet > hoge koolhydraten)
+ const goalP = Number(state.nutriGoals?.protein || 155);
+ const goalC = Number(state.nutriGoals?.carbs || 240);
+ const goalF = Number(state.nutriGoals?.fat || 75);
+ let patternAdviceHtml = "";
+
+ if (evalDays.length >= 2) {
+ const avgP = Math.round(evalDays.reduce((s, x) => s + x.p, 0) / evalDays.length);
+ const avgF = Math.round(evalDays.reduce((s, x) => s + x.f, 0) / evalDays.length);
+ const avgC = Math.round(evalDays.reduce((s, x) => s + x.c, 0) / evalDays.length);
+ const firstDayLbl = evalDays[0].dayName;
+ const lastDayLbl = evalDays[evalDays.length - 1].dayName;
+ const spanLbl = firstDayLbl === lastDayLbl ? `op ${firstDayLbl}` : `op ${firstDayLbl}–${lastDayLbl}`;
+
+ if (goalP > 0 && avgP < goalP * 0.88) {
+ patternAdviceHtml = `
+ <div class="v2-advice-callout">
+ Je gemiddelde eiwitinname ${spanLbl} was <strong>${avgP}g/dag</strong> (doel ${goalP}g). Let er de rest van de week op om je eiwitdoel weer te halen.
+ </div>
+ `;
+ } else if (goalF > 0 && avgF > goalF * 1.15) {
+ patternAdviceHtml = `
+ <div class="v2-advice-callout">
+ Je gemiddelde vetinname ${spanLbl} was <strong>${avgF}g/dag</strong> (doel ${goalF}g). Houd de rest van de week je vetinname wat lager.
+ </div>
+ `;
+ } else if (goalC > 0 && avgC > goalC * 1.15) {
+ patternAdviceHtml = `
+ <div class="v2-advice-callout">
+ Je gemiddelde koolhydraatinname ${spanLbl} was <strong>${avgC}g/dag</strong> (doel ${goalC}g). Houd de rest van de week je koolhydraten wat rustiger.
+ </div>
+ `;
+ }
+ }
+
+ // 2. Weekkoers Training: uitgevoerde (groen) + geplande (blauw) t.o.v. ingesteld weekdoel (lege capaciteit)
+ const csvDaysAll = new Set([
+ ...(state.garminSets || []).map(s => s.dateDay),
+ ...(state.hevySets || []).map(s => s.dateDay)
+ ]);
+ let doneWeekCount = 0;
+ let plannedWeekCount = 0;
+
+ for (let i = 0; i < 7; i++) {
+ const d = new Date(monDt);
+ d.setDate(monDt.getDate() + i);
+ const dStr = formatYMD(d);
+ const dayWos = getNormalizedDayWorkouts(dStr);
+ const hasCsv = csvDaysAll.has(dStr);
+ const isCsvLinked = hasCsv && dayWos.some(w => Boolean(w.linkedCsvTitle));
+ if (hasCsv && !isCsvLinked) doneWeekCount += 1;
+ dayWos.forEach(w => {
+ if (w.completed) doneWeekCount += 1;
+ else plannedWeekCount += 1;
+ });
+ }
+
+ const rawSportGoal = Number(state.userProfile?.weeklySportGoal);
+ const weeklyTarget = (rawSportGoal && rawSportGoal > 0) ? Math.max(1, Math.round(rawSportGoal)) : 3;
+ const totalScheduledOrDone = doneWeekCount + plannedWeekCount;
+ const denom = Math.max(weeklyTarget, totalScheduledOrDone, 1);
+ const greenPct = Math.min(100, (doneWeekCount / denom) * 100);
+ const bluePct = Math.min(100 - greenPct, (plannedWeekCount / denom) * 100);
+
+ let woChip = `<span class="m3-status-chip chip-info">Op koers</span>`;
+ if (doneWeekCount >= weeklyTarget) {
+ woChip = `<span class="m3-status-chip chip-good">Doel behaald</span>`;
+ } else if (totalScheduledOrDone < weeklyTarget) {
+ const nogNodig = weeklyTarget - totalScheduledOrDone;
+ woChip = `<span class="m3-status-chip chip-warn">Nog ${nogNodig} plannen</span>`;
+ }
+
+ const woSubTxt = `${doneWeekCount} uitgevoerd · ${plannedWeekCount} gepland (doel ${weeklyTarget}/wk)`;
+
+ // 3. Behaalde resultaten (laatste twee lichaamsmetingen + trainingen + minuten + voeding in één zin)
+ const sortedBm = [...(state.bodyMeasurements || [])]
+ .filter(m => m && m.date && Number(m.weight) > 30)
+ .sort((a, b) => a.date.localeCompare(b.date));
+
+ let resPeriodBadge = `<span class="m3-status-chip chip-muted">Metingen</span>`;
+ let resSentenceHtml = `Voer een tweede lichaamsmeting in om het effect van je trainingen en voeding te zien.`;
+
+ if (sortedBm.length >= 2) {
+ const prevBm = sortedBm[sortedBm.length - 2];
+ const lastBm = sortedBm[sortedBm.length - 1];
+ const startYmd = prevBm.date;
+ const endYmd = lastBm.date;
+ resPeriodBadge = `<span class="m3-status-chip chip-info">${escapeHtml(formatShortNL(startYmd))} – ${escapeHtml(formatShortNL(endYmd))}</span>`;
+
+ // Tel trainingen + minuten in de periode (startYmd, endYmd]
+ const csvSessionDurByDay = {};
+ [...(state.garminSets || []), ...(state.hevySets || [])].forEach(s => {
+ if (!s || !s.dateDay) return;
+ if (s.dateDay > startYmd && s.dateDay <= endYmd) {
+ const cur = csvSessionDurByDay[s.dateDay] || 0;
+ csvSessionDurByDay[s.dateDay] = Math.max(cur, Number(s.workoutDurationMin) || 55);
+ }
+ });
+
+ let periodSessions = Object.keys(csvSessionDurByDay).length;
+ let periodMinutes = Object.values(csvSessionDurByDay).reduce((a, b) => a + Math.round(b), 0);
+
+ for (const [pDate] of Object.entries(state.plannedWorkouts || {})) {
+ if (pDate <= startYmd || pDate > endYmd) continue;
+ const compWos = getNormalizedDayWorkouts(pDate).filter(w => w.completed);
+ const hasCsvOnDay = Boolean(csvSessionDurByDay[pDate]);
+ const anyLinkedOnDay = compWos.some(w => Boolean(w.linkedCsvTitle));
+ compWos.forEach(w => {
+ if (w.linkedCsvTitle) return;
+ if (hasCsvOnDay && !anyLinkedOnDay && w.isStrength) return;
+ periodSessions += 1;
+ periodMinutes += Math.round(Number(w.durationMin) || 45);
+ });
+ }
+
+ // Gemiddelde voeding in de periode (startYmd, endYmd]
+ const periodFoodDays = [];
+ const curD = new Date(startYmd + "T12:00:00");
+ curD.setDate(curD.getDate() + 1);
+ const endD = new Date(endYmd + "T12:00:00");
+ let safety = 0;
+ while (curD <= endD && safety < 400) {
+ const dStr = formatYMD(curD);
+ const fTot = computeDayNutrition(dStr);
+ if (!fTot.isFreeDay && (fTot.touched || fTot.completed) && fTot.kcal >= 800) {
+ periodFoodDays.push(fTot);
+ }
+ curD.setDate(curD.getDate() + 1);
+ safety++;
+ }
+
+ const dWeight = Number((lastBm.weight - prevBm.weight).toFixed(1));
+ const dSmm = (lastBm.smm !== null && prevBm.smm !== null) ? Number((lastBm.smm - prevBm.smm).toFixed(1)) : null;
+ const dFat = (lastBm.fatMass !== null && prevBm.fatMass !== null) ? Number((lastBm.fatMass - prevBm.fatMass).toFixed(1)) : null;
+
+ const trainPart = `<strong>${periodSessions} ${periodSessions === 1 ? "training" : "trainingen"} (${periodMinutes} min)</strong>`;
+ const foodPart = periodFoodDays.length >= 3
+ ? ` en gem. <strong>${Math.round(periodFoodDays.reduce((a, b) => a + b.kcal, 0) / periodFoodDays.length)} kcal</strong> (<strong>${Math.round(periodFoodDays.reduce((a, b) => a + b.p, 0) / periodFoodDays.length)}g eiwit</strong>)`
+ : ``;
+
+ let outcomePart = "";
+ if (dSmm !== null && dFat !== null) {
+ if (dSmm > 0 && dFat < 0) {
+ outcomePart = `bouwde je <span class="delta-pos" style="font-weight:700;">+${dSmm.toFixed(1)} kg spiermassa</span> op en verloor je <span class="delta-pos" style="font-weight:700;">${Math.abs(dFat).toFixed(1)} kg vet</span>`;
+ } else if (dSmm > 0 && dFat >= 0) {
+ outcomePart = `won je <span class="delta-pos" style="font-weight:700;">+${dSmm.toFixed(1)} kg spiermassa</span> bij <strong>${dWeight >= 0 ? "+" : ""}${dWeight.toFixed(1)} kg</strong> gewicht`;
+ } else if (dFat < 0 && dSmm >= -0.1) {
+ outcomePart = `verloor je <span class="delta-pos" style="font-weight:700;">${Math.abs(dFat).toFixed(1)} kg vetmassa</span> terwijl je spiermassa op peil bleef`;
+ } else {
+ outcomePart = `veranderde je gewicht met <strong>${dWeight >= 0 ? "+" : ""}${dWeight.toFixed(1)} kg</strong> (spier ${dSmm >= 0 ? "+" : ""}${dSmm.toFixed(1)} kg, vet ${dFat >= 0 ? "+" : ""}${dFat.toFixed(1)} kg)`;
+ }
+ } else {
+ outcomePart = `veranderde je gewicht met <strong>${dWeight >= 0 ? "+" : ""}${dWeight.toFixed(1)} kg</strong>`;
+ }
+
+ const missingFoodNote = periodFoodDays.length < 3 ? ` <span style="color:var(--muted);">(log vaker voeding voor het volledige verband)</span>` : ``;
+ resSentenceHtml = `Met ${trainPart}${foodPart} ${outcomePart}.${missingFoodNote}`;
+ } else if (sortedBm.length === 1) {
+ resPeriodBadge = `<span class="m3-status-chip chip-warn">1 meting</span>`;
+ resSentenceHtml = `Huidige meting: <strong>${sortedBm[0].weight} kg</strong> (${escapeHtml(formatShortNL(sortedBm[0].date))}). Voer een tweede meting in om het resultaat van je trainingen en voeding te zien.`;
+ }
+
+ const favItems = getFavoriteExerciseProgressItems();
+ const favTileHtml = buildFavoriteProgressTileHtml(favItems, "ovFavExerciseTileV2");
+ const ovProposalHtml = renderAdaptiveGoalProposalCardHtml("overview");
+
+ wrap.innerHTML = `
+ ${ovProposalHtml}
+ <div class="m3-action-tile" style="cursor:default;">
+ <div class="m3-tile-head">
+ <span class="m3-tile-cat">🧭 Weekkoers</span>
+ <span class="m3-status-chip chip-info">${loggedCountWeek}/7 dagen gelogd</span>
+ </div>
+
+ <div data-jump-tab="nutrition" style="cursor:pointer;">
+ <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+ <span style="font-size:0.76rem; font-weight:700; color:var(--text);">🍽️ Voeding (kcal)</span>
+ <span class="m3-tile-cta">Voeding &rarr;</span>
+ </div>
+ <div class="v2-week-days-grid">
+ ${dayTilesHtml}
+ </div>
+ </div>
+
+ <div data-jump-tab="planner" style="cursor:pointer; padding-top:4px; border-top:1px solid rgba(51, 65, 85, 0.55);">
+ <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+ <span style="font-size:0.76rem; font-weight:700; color:var(--text);">🏋️ Training</span>
+ ${woChip}
+ </div>
+ <div class="v2-wo-bar-track" title="${escapeHtml(woSubTxt)}">
+ <div class="v2-wo-seg-done" style="width:${greenPct.toFixed(1)}%;"></div>
+ <div class="v2-wo-seg-plan" style="width:${bluePct.toFixed(1)}%;"></div>
+ </div>
+ <div class="m3-tile-foot" style="margin-top:5px;">
+ <span>${escapeHtml(woSubTxt)}</span>
+ <span class="m3-tile-cta">Planner &rarr;</span>
+ </div>
+ </div>
+
+ ${patternAdviceHtml}
+ </div>
+
+ <div class="m3-action-tile" data-jump-tab="body">
+ <div class="m3-tile-head">
+ <span class="m3-tile-cat">📈 Behaalde resultaten</span>
+ ${resPeriodBadge}
+ </div>
+ <div style="font-size:0.86rem; color:var(--text); line-height:1.5;">
+ ${resSentenceHtml}
+ </div>
+ <div class="m3-tile-foot">
+ <span>Op basis van laatste lichaamsmetingen</span>
+ <span class="m3-tile-cta">Metingen &rarr;</span>
+ </div>
+ </div>
+
+ ${favTileHtml}
+ `;
+
+ bindFavoriteTileSwipe("ovFavExerciseTileV2", favItems.length, renderDashboardV2);
+ startOverviewFavAutoCycle();
 }
 
 function renderMinimalOverview() {
  const wrap = document.getElementById("ovMinimalTiles");
  const minView = document.getElementById("ovMinimalView");
+ const v2View = document.getElementById("ovDashboardV2View");
  const extView = document.getElementById("ovExtendedView");
  const segGroup = document.getElementById("ovModeSegGroup");
 
- const isExt = Boolean(state.ovExtendedView);
- if (minView) minView.style.display = isExt ? "none" : "block";
- if (extView) extView.style.display = isExt ? "block" : "none";
+ const viewMode = getEffectiveOvViewMode();
+ if (minView) minView.style.display = viewMode === "dashboard" ? "block" : "none";
+ if (v2View) v2View.style.display = viewMode === "dashboard_v2" ? "block" : "none";
+ if (extView) extView.style.display = viewMode === "charts" ? "block" : "none";
  if (segGroup) {
  segGroup.querySelectorAll(".m3-seg-btn").forEach(b => {
  const mode = b.getAttribute("data-ovmode");
- b.classList.toggle("active", (mode === "charts" && isExt) || (mode === "dashboard" && !isExt));
+ b.classList.toggle("active", mode === viewMode);
  });
  }
 
- if (isExt) {
+ if (viewMode === "charts") {
  if (ovFavAutoTimer) { clearInterval(ovFavAutoTimer); ovFavAutoTimer = null; }
  return;
+ }
+ if (viewMode === "dashboard_v2") {
+ renderDashboardV2();
+ return;
+ }
+ if (!wrap) return;
+
+ const ymd = TODAY_YMD;
+ const fTotals = computeDayNutrition(ymd);
+ const trainDay = isTrainingDay(ymd);
+ const goalKcal = getEffectiveDailyKcalGoal(trainDay);
+
+ let foodChip = `<span class="m3-status-chip chip-warn">Nog loggen</span>`;
+ let foodMain = `0 / ${goalKcal} kcal`;
+ let foodSub = `Ontbijt, lunch en avondeten bijwerken`;
+
+ if (fTotals.isFreeDay) {
+ foodChip = `<span class="m3-status-chip chip-muted">Vrije dag</span>`;
+ foodMain = `Logging overgeslagen`;
+ foodSub = `Niet meegerekend in gemiddelden`;
+ } else if (goalKcal > 0) {
+ const ratio = fTotals.kcal / goalKcal;
+ foodMain = `${fTotals.kcal} / ${goalKcal} kcal`;
+ if (fTotals.kcal < goalKcal * 0.85) {
+ foodChip = `<span class="m3-status-chip chip-info">Onder doel</span>`;
+ foodSub = fTotals.completed ? `Dag afgerond · ${fTotals.p}g eiwit` : `Nog ${Math.max(0, goalKcal - fTotals.kcal)} kcal tot doel`;
+ } else if (ratio <= 1.05) {
+ foodChip = `<span class="m3-status-chip chip-good">Op peil</span>`;
+ foodSub = fTotals.completed ? `Dag afgerond · ${fTotals.p}g eiwit` : `${fTotals.p}g eiwit · Rond dag af`;
+ } else if (ratio <= 1.15) {
+ foodChip = `<span class="m3-status-chip chip-warn">Licht over</span>`;
+ foodSub = `+${fTotals.kcal - goalKcal} kcal boven doel`;
+ } else {
+ foodChip = `<span class="m3-status-chip chip-bad">Over doel</span>`;
+ foodSub = `+${fTotals.kcal - goalKcal} kcal boven doel`;
+ }
  }
  if (!wrap) return;
 
@@ -6967,7 +7472,7 @@ function renderMinimalOverview() {
 
 function renderOverviewDashboard(sets) {
  renderMinimalOverview();
- if (!state.ovExtendedView) return;
+ if (getEffectiveOvViewMode() !== "charts") return;
  const rangeKey = state.ovRange || "12m";
  const gran = applyGranularityVisibilityForRange("ovGranularityPills", "data-gran", state.ovGranularity || "month", rangeKey);
  state.ovGranularity = gran;
@@ -8445,11 +8950,32 @@ function bindEvents() {
  });
 
  bindSegmentedButtonGroup("ovModeSegGroup", "data-ovmode", mode => {
+ state.ovViewMode = mode;
  state.ovExtendedView = (mode === "charts");
- try { localStorage.setItem("pref_ov_extended_v1", JSON.stringify(state.ovExtendedView)); } catch (err) {}
+ try {
+ localStorage.setItem("pref_ov_view_mode_v1", JSON.stringify(state.ovViewMode));
+ localStorage.setItem("pref_ov_extended_v1", JSON.stringify(state.ovExtendedView));
+ } catch (err) {}
  renderOverviewDashboard(getCombinedSets());
  });
  document.getElementById("ovMinimalTiles")?.addEventListener("click", e => {
+ const tile = e.target.closest("[data-jump-tab]");
+ if (!tile) return;
+ const target = tile.getAttribute("data-jump-tab");
+ if (target) switchTab(target);
+ });
+ document.getElementById("ovDashboardV2Tiles")?.addEventListener("click", e => {
+ const dayTile = e.target.closest("[data-jump-nutri-date]");
+ if (dayTile) {
+ e.stopPropagation();
+ const dStr = dayTile.getAttribute("data-jump-nutri-date");
+ if (dStr) {
+ state.selectedNutriDate = dStr;
+ renderNutritionTab();
+ switchTab("nutrition");
+ }
+ return;
+ }
  const tile = e.target.closest("[data-jump-tab]");
  if (!tile) return;
  const target = tile.getAttribute("data-jump-tab");
