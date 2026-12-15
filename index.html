@@ -7207,39 +7207,6 @@ function renderMinimalOverview() {
  renderDashboardV2();
  return;
  }
- if (!wrap) return;
-
- const ymd = TODAY_YMD;
- const fTotals = computeDayNutrition(ymd);
- const trainDay = isTrainingDay(ymd);
- const goalKcal = getEffectiveDailyKcalGoal(trainDay);
-
- let foodChip = `<span class="m3-status-chip chip-warn">Nog loggen</span>`;
- let foodMain = `0 / ${goalKcal} kcal`;
- let foodSub = `Ontbijt, lunch en avondeten bijwerken`;
-
- if (fTotals.isFreeDay) {
- foodChip = `<span class="m3-status-chip chip-muted">Vrije dag</span>`;
- foodMain = `Logging overgeslagen`;
- foodSub = `Niet meegerekend in gemiddelden`;
- } else if (goalKcal > 0) {
- const ratio = fTotals.kcal / goalKcal;
- foodMain = `${fTotals.kcal} / ${goalKcal} kcal`;
- if (fTotals.kcal < goalKcal * 0.85) {
- foodChip = `<span class="m3-status-chip chip-info">Onder doel</span>`;
- foodSub = fTotals.completed ? `Dag afgerond · ${fTotals.p}g eiwit` : `Nog ${Math.max(0, goalKcal - fTotals.kcal)} kcal tot doel`;
- } else if (ratio <= 1.05) {
- foodChip = `<span class="m3-status-chip chip-good">Op peil</span>`;
- foodSub = fTotals.completed ? `Dag afgerond · ${fTotals.p}g eiwit` : `${fTotals.p}g eiwit · Rond dag af`;
- } else if (ratio <= 1.15) {
- foodChip = `<span class="m3-status-chip chip-warn">Licht over</span>`;
- foodSub = `+${fTotals.kcal - goalKcal} kcal boven doel`;
- } else {
- foodChip = `<span class="m3-status-chip chip-bad">Over doel</span>`;
- foodSub = `+${fTotals.kcal - goalKcal} kcal boven doel`;
- }
- }
- if (!wrap) return;
 
  const ymd = TODAY_YMD;
  const fTotals = computeDayNutrition(ymd);
