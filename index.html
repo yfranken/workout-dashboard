@@ -6900,10 +6900,11 @@ function renderDashboardV2() {
  const dayCodes = ["MA", "DI", "WO", "DO", "VR", "ZA", "ZO"];
  const dayShortNames = ["ma", "di", "wo", "do", "vr", "za", "zo"];
 
- // 1. Weekkoers Voeding (7 mini-tegeltjes ma t/m zo) + macro-patroon over voorbije/afgeronde dagen
+ // 1. Weekkoers Voeding: alleen dagen waarvan het voedingsloggen is afgerond (completed) vullen een tegeltje;
+ // anders behandelen als niet gelogd / toekomstig.
  let dayTilesHtml = "";
- const evalDays = []; // Dagen vóór vandaag met geldige logging (of vandaag indien expliciet afgerond)
- let loggedCountWeek = 0;
+ const evalDays = [];
+ let completedDaysWeek = 0;
 
  for (let i = 0; i < 7; i++) {
  const d = new Date(monDt);
@@ -6914,31 +6915,25 @@ function renderDashboardV2() {
  const tDay = isTrainingDay(dStr);
  const goalKcal = getEffectiveDailyKcalGoal(tDay);
  const fTot = computeDayNutrition(dStr);
- const hasLog = Boolean(fTot.touched || fTot.completed || fTot.kcal > 0);
+ const isDone = Boolean(fTot.completed);
 
  let tileCls = "is-empty";
- let valHtml = "";
+ let valHtml = `<span class="v2-day-lbl" style="font-size:0.74rem; opacity:0.9;">${dayCodes[i]}</span>`;
+
+ if (isDone) {
+ completedDaysWeek += 1;
  if (fTot.isFreeDay) {
  tileCls = "tone-free";
  valHtml = `<span class="v2-day-lbl">${dayCodes[i]}</span><span class="v2-day-val">🌴</span>`;
- } else if (hasLog) {
- loggedCountWeek += 1;
- if (isToday && !fTot.completed) {
- // Lopende dag (nog niet afgerond): neutraal tonen zonder waarschuwingskleur
- tileCls = "tone-neutral";
  } else {
  const ratio = goalKcal > 0 ? (fTot.kcal / goalKcal) : 1;
  if (ratio >= 0.90 && ratio <= 1.05) tileCls = "tone-good";
  else if ((ratio >= 0.80 && ratio < 0.90) || (ratio > 1.05 && ratio <= 1.15)) tileCls = "tone-warn";
  else tileCls = "tone-bad";
- }
  valHtml = `<span class="v2-day-lbl">${dayCodes[i]}</span><span class="v2-day-val">${fTot.kcal}</span>`;
- } else {
- tileCls = "is-empty";
- valHtml = `<span class="v2-day-lbl" style="font-size:0.74rem; opacity:0.9;">${dayCodes[i]}</span>`;
  }
 
- if (!fTot.isFreeDay && hasLog && (isPast || (isToday && fTot.completed))) {
+ if (!fTot.isFreeDay && (isPast || isToday)) {
  evalDays.push({
  idx: i,
  dayName: dayShortNames[i],
@@ -6950,6 +6945,7 @@ function renderDashboardV2() {
  goalKcal
  });
  }
+ }
 
  dayTilesHtml += `
  <div class="v2-day-chip ${tileCls} ${isToday ? "is-today" : ""}" data-jump-nutri-date="${dStr}" title="Open ${dayCodes[i]} in Voeding">
@@ -6958,7 +6954,7 @@ function renderDashboardV2() {
  `;
  }
 
- // Patroon-signalering over voorbije/afgeronde dagen (max 1 melding: laag eiwit > hoog vet > hoge koolhydraten)
+ // Patroon-signalering over afgeronde dagen (max 1 melding: laag eiwit > hoog vet > hoge koolhydraten)
  const goalP = Number(state.nutriGoals?.protein || 155);
  const goalC = Number(state.nutriGoals?.carbs || 240);
  const goalF = Number(state.nutriGoals?.fat || 75);
@@ -7032,13 +7028,14 @@ function renderDashboardV2() {
 
  const woSubTxt = `${doneWeekCount} uitgevoerd · ${plannedWeekCount} gepland (doel ${weeklyTarget}/wk)`;
 
- // 3. Behaalde resultaten (laatste twee lichaamsmetingen + trainingen + minuten + voeding in één zin)
+ // 3. Behaalde resultaten (laatste twee lichaamsmetingen + trainingen + minuten + voeding + betrouwbaarheidswaarschuwing)
  const sortedBm = [...(state.bodyMeasurements || [])]
  .filter(m => m && m.date && Number(m.weight) > 30)
  .sort((a, b) => a.date.localeCompare(b.date));
 
  let resPeriodBadge = `<span class="m3-status-chip chip-muted">Metingen</span>`;
  let resSentenceHtml = `Voer een tweede lichaamsmeting in om het effect van je trainingen en voeding te zien.`;
+ let reliabilityWarningHtml = "";
 
  if (sortedBm.length >= 2) {
  const prevBm = sortedBm[sortedBm.length - 2];
@@ -7073,7 +7070,8 @@ function renderDashboardV2() {
  });
  }
 
- // Gemiddelde voeding in de periode (startYmd, endYmd]
+ // Tel dagen in periode (startYmd, endYmd] en hoeveel dagen gelogd zijn
+ let totalPeriodDays = 0;
  const periodFoodDays = [];
  const curD = new Date(startYmd + "T12:00:00");
  curD.setDate(curD.getDate() + 1);
@@ -7081,22 +7079,24 @@ function renderDashboardV2() {
  let safety = 0;
  while (curD <= endD && safety < 400) {
  const dStr = formatYMD(curD);
+ totalPeriodDays += 1;
  const fTot = computeDayNutrition(dStr);
- if (!fTot.isFreeDay && (fTot.touched || fTot.completed) && fTot.kcal >= 800) {
+ if (!fTot.isFreeDay && (fTot.completed || fTot.touched) && fTot.kcal >= 800) {
  periodFoodDays.push(fTot);
  }
  curD.setDate(curD.getDate() + 1);
  safety++;
  }
 
+ const loggedDaysCnt = periodFoodDays.length;
  const dWeight = Number((lastBm.weight - prevBm.weight).toFixed(1));
  const dSmm = (lastBm.smm !== null && prevBm.smm !== null) ? Number((lastBm.smm - prevBm.smm).toFixed(1)) : null;
  const dFat = (lastBm.fatMass !== null && prevBm.fatMass !== null) ? Number((lastBm.fatMass - prevBm.fatMass).toFixed(1)) : null;
 
  const trainPart = `<strong>${periodSessions} ${periodSessions === 1 ? "training" : "trainingen"} (${periodMinutes} min)</strong>`;
- const foodPart = periodFoodDays.length >= 3
- ? ` en gem. <strong>${Math.round(periodFoodDays.reduce((a, b) => a + b.kcal, 0) / periodFoodDays.length)} kcal</strong> (<strong>${Math.round(periodFoodDays.reduce((a, b) => a + b.p, 0) / periodFoodDays.length)}g eiwit</strong>)`
- : ``;
+ const foodPart = loggedDaysCnt >= 1
+ ? ` en gem. <strong>${Math.round(periodFoodDays.reduce((a, b) => a + b.kcal, 0) / loggedDaysCnt)} kcal</strong> (<strong>${Math.round(periodFoodDays.reduce((a, b) => a + b.p, 0) / loggedDaysCnt)}g eiwit</strong>) berekend op <strong>${loggedDaysCnt}/${Math.max(1, totalPeriodDays)}</strong> gelogde dagen`
+ : ` (<strong>0/${Math.max(1, totalPeriodDays)}</strong> gelogde voedingsdagen)`;
 
  let outcomePart = "";
  if (dSmm !== null && dFat !== null) {
@@ -7113,8 +7113,41 @@ function renderDashboardV2() {
  outcomePart = `veranderde je gewicht met <strong>${dWeight >= 0 ? "+" : ""}${dWeight.toFixed(1)} kg</strong>`;
  }
 
- const missingFoodNote = periodFoodDays.length < 3 ? ` <span style="color:var(--muted);">(log vaker voeding voor het volledige verband)</span>` : ``;
- resSentenceHtml = `Met ${trainPart}${foodPart} ${outcomePart}.${missingFoodNote}`;
+ resSentenceHtml = `Met ${trainPart}${foodPart} ${outcomePart}.`;
+
+ // Betrouwbaarheidswaarschuwingen (1. meetmethode, 2. lichaamswater, 3. weinig gelogde voedingsdagen)
+ const warnings = [];
+ const prevScan = String(prevBm.scanner || "").trim();
+ const lastScan = String(lastBm.scanner || "").trim();
+ if (prevScan && lastScan && prevScan.toLowerCase() !== lastScan.toLowerCase()) {
+ warnings.push(`de meetmethode is gewijzigd van <strong>${escapeHtml(prevScan)}</strong> naar <strong>${escapeHtml(lastScan)}</strong>`);
+ }
+
+ const prevWater = Number(prevBm.water);
+ const lastWater = Number(lastBm.water);
+ if (prevBm.water !== null && prevBm.water !== undefined && lastBm.water !== null && lastBm.water !== undefined && !isNaN(prevWater) && !isNaN(lastWater)) {
+ const dWater = Number((lastWater - prevWater).toFixed(1));
+ if (Math.abs(dWater) >= 1.2) {
+ const dirWord = dWater >= 0 ? "toegenomen" : "afgenomen";
+ warnings.push(`je lichaamswater met <strong>${Math.abs(dWater).toFixed(1)} L</strong> is <strong>${dirWord}</strong> ten opzichte van de vorige meting`);
+ }
+ }
+
+ const logRatio = totalPeriodDays > 0 ? (loggedDaysCnt / totalPeriodDays) : 1;
+ if (totalPeriodDays >= 4 && logRatio < 0.65) {
+ warnings.push(`er in deze periode op slechts <strong>${loggedDaysCnt} van de ${totalPeriodDays}</strong> dagen voeding is gelogd`);
+ }
+
+ if (warnings.length > 0) {
+ const joinedWarnings = warnings.length === 1
+ ? warnings[0]
+ : warnings.slice(0, -1).join(", ") + " en " + warnings[warnings.length - 1];
+ reliabilityWarningHtml = `
+ <div class="v2-advice-callout" style="margin-top:8px;">
+ Doordat ${joinedWarnings} kan het resultaat naar verwachting beïnvloed zijn.
+ </div>
+ `;
+ }
  } else if (sortedBm.length === 1) {
  resPeriodBadge = `<span class="m3-status-chip chip-warn">1 meting</span>`;
  resSentenceHtml = `Huidige meting: <strong>${sortedBm[0].weight} kg</strong> (${escapeHtml(formatShortNL(sortedBm[0].date))}). Voer een tweede meting in om het resultaat van je trainingen en voeding te zien.`;
@@ -7129,7 +7162,7 @@ function renderDashboardV2() {
  <div class="m3-action-tile" style="cursor:default;">
  <div class="m3-tile-head">
  <span class="m3-tile-cat">🧭 Weekkoers</span>
- <span class="m3-status-chip chip-info">${loggedCountWeek}/7 dagen gelogd</span>
+ <span class="m3-status-chip chip-info">${completedDaysWeek}/7 dagen afgerond</span>
  </div>
 
  <div data-jump-tab="nutrition" style="cursor:pointer;">
@@ -7168,6 +7201,7 @@ function renderDashboardV2() {
  <div style="font-size:0.86rem; color:var(--text); line-height:1.5;">
  ${resSentenceHtml}
  </div>
+ ${reliabilityWarningHtml}
  <div class="m3-tile-foot">
  <span>Op basis van laatste lichaamsmetingen</span>
  <span class="m3-tile-cta">Metingen &rarr;</span>
